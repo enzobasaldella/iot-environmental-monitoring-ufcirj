@@ -141,7 +141,7 @@ O adaptador continuou enumerando a 480 Mbit/s. O teste confirmou a leitura e a e
 
 \subsection{Consultas e painéis no Grafana}
 
-A fonte de dados do Grafana, conexão pela qual os painéis consultam o banco, foi configurada para InfluxDB com linguagem Flux, organização \arquivo{my-org}, \termo{bucket} \arquivo{my-bucket} e a credencial correspondente \cite{grafana-influx}. A URL \arquivo{http://influxdb:8086} é resolvida na rede Docker compartilhada. Os dashboards, conjuntos de gráficos e indicadores, foram vinculados ao UID, identificador único da fonte denominada \arquivo{influxdb}, preservando a referência ao mesmo banco nas consultas dos dois campos.
+A fonte de dados do Grafana, conexão pela qual os painéis consultam o banco, foi configurada para InfluxDB com linguagem Flux, organização \arquivo{my-org}, \termo{bucket} \arquivo{my-bucket} e a credencial correspondente \cite{grafana-influx}. A URL \arquivo{http://influxdb:8086} é resolvida na rede Docker compartilhada. Os \termo{dashboards}, conjuntos de gráficos e indicadores, foram vinculados ao UID, identificador único da fonte denominada \arquivo{influxdb}, preservando a referência ao mesmo banco nas consultas dos dois campos.
 
 Foram configurados um \termo{dashboard} de visão geral e outro com seleção individual de sensor. Ambos apresentam séries temporais de temperatura e umidade e cartões com o último valor. Na seleção individual, a variável \arquivo{sensor_id} é preenchida com os valores da \termo{tag} no \termo{bucket} e aplicada como filtro das consultas.
 

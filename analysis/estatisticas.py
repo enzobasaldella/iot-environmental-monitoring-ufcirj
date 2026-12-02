@@ -13,9 +13,9 @@ def numero(valor, casas=2):
 
 
 def gerar():
-    origem = ROOT / 'resultados/final/dados/leituras_normalizadas.csv'
-    tabelas = ROOT / 'resultados/final/tabelas'
-    cfg = json.loads((ROOT / 'analise/configuracao.json').read_text())
+    origem = ROOT / 'build/analysis/final/dados/leituras_normalizadas.csv'
+    tabelas = ROOT / 'build/analysis/final/tabelas'
+    cfg = json.loads((ROOT / 'analysis/configuracao.json').read_text())
     df = pd.read_csv(origem)
     df['instante'] = pd.to_datetime(df.timestamp_utc, utc=True, format='mixed')
     pares = df.pivot(index=['sensor_id', 'instante'], columns='campo', values='valor')
@@ -38,7 +38,7 @@ def gerar():
     estatisticas.to_csv(tabelas / 'estatisticas_descritivas_filtradas.csv', index=False)
     for campo in ['temperatura', 'umidade']:
         arquivo = tabelas / f'estatisticas_{campo}.tex'
-        texto = (ROOT / 'template/tabelas' / arquivo.name).read_text().replace('nos pontos armazenados.', 'após triagem.')
+        texto = (ROOT / 'docs/tabelas' / arquivo.name).read_text().replace('nos pontos armazenados.', 'após triagem.')
         for item in estatisticas[estatisticas.campo.eq(campo)].itertuples():
             nova = item.rotulo + ' & ' + ' & '.join([
                 numero(item.n, 0), numero(item.minimo), numero(item.media),

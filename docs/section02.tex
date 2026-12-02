@@ -1,0 +1,15 @@
+\section{Objetivos do projeto}
+\label{objetivos}
+
+Implementar um sistema distribuído de aquisição de temperatura e umidade, com publicação MQTT pela Internet, armazenamento centralizado em um Raspberry Pi e visualização em painéis acessíveis remotamente.
+
+Os objetivos específicos são:
+
+\begin{itemize}
+    \item Programar um nó de aquisição com sensor digital e identificação do dispositivo;
+    \item Definir uma mensagem comum e integrar o \termo{broker} MQTT ao InfluxDB por meio do Telegraf;
+    \item Organizar os serviços em contêineres e estabelecer a persistência do banco em um HD externo;
+    \item Configurar os painéis de consulta e o acesso remoto ao servidor;
+    \item Verificar o percurso das leituras e corrigir as falhas de configuração e reconexão observadas na integração;
+    \item Analisar as séries dos pontos de coleta por médias horárias, estatísticas descritivas e indicadores de cobertura temporal.
+\end{itemize}

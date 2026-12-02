@@ -1,93 +1,112 @@
-# IoT Environmental Monitoring
+# Infraestrutura de Monitoramento Remoto de Temperatura e Umidade
 
-Distributed temperature and relative-humidity monitoring developed for the Embedded Systems course at UFCIRJ, Petrópolis. DHT11 sensors connected to ESP boards publish readings from different home networks to a public MQTT broker. A Raspberry Pi receives the messages, stores them on an external drive, and serves Grafana dashboards.
+Projeto da disciplina **Microcontroladores e Sistemas Embarcados**, do curso de **Engenharia de Computação da UFCIRJ**. A infraestrutura reúne leituras de sensores DHT11 conectados a placas ESP em redes distintas, armazena os dados em um Raspberry Pi e permite acompanhá-los pelo Grafana.
 
-**[Read the report (Portuguese)](relatorio.pdf)** · **[LaTeX source](template/Proposta.tex)** · **[Reference firmware](template/codigos/firmware_esp8266.ino)**
+**[Ler o relatório](infraestrutura-monitoramento-temperatura-umidade.pdf)** · **[Consultar o código LaTeX](docs/Proposta.tex)** · **[Abrir o firmware de referência](docs/codigos/firmware_esp8266.ino)**
 
-## Overview
+> [!NOTE]
+> **Por onde começar:** para reutilizar o Raspberry Pi do projeto, siga [Retomar a instalação existente](#retomar-a-instalação-existente). Para configurar uma placa, veja [Enviar leituras de um sensor](#enviar-leituras-de-um-sensor). O relatório reúne o desenvolvimento, as dificuldades, as soluções e os resultados da coleta.
 
-| Component | Responsibility |
+## Visão geral
+
+| Componente | Função no projeto |
 | :-- | :-- |
-| ESP + DHT11 | Read temperature and humidity; publish a JSON message every five seconds while connected. |
-| HiveMQ | Route MQTT messages between independent networks. |
-| Telegraf | Parse JSON and write the fields with `sensor_id` as a tag. |
-| InfluxDB 2 | Persist time-series data on the Raspberry Pi's external drive. |
-| Grafana | Query InfluxDB with Flux and display the measurements. |
-| Tailscale | Provide authorized remote access to the Raspberry Pi and Grafana. |
+| ESP e DHT11 | Medir temperatura e umidade e publicar mensagens JSON. |
+| HiveMQ | Encaminhar as mensagens MQTT entre redes diferentes. |
+| Telegraf | Receber e interpretar as mensagens; escrever os campos no banco. |
+| InfluxDB 2 | Armazenar as séries temporais no HD externo do Raspberry Pi. |
+| Grafana | Consultar o banco e apresentar gráficos e indicadores. |
+| Docker Compose | Organizar a execução, as redes e os volumes dos serviços. |
+| Tailscale | Permitir acesso remoto autorizado ao servidor e aos painéis. |
 
 ```mermaid
 flowchart LR
-    ESP[ESP + DHT11] -->|Wi-Fi / MQTT| MQTT[HiveMQ]
-    MQTT -->|subscription| T[Telegraf]
+    ESP[ESP + DHT11] -->|Wi-Fi e MQTT| MQTT[HiveMQ]
+    MQTT -->|Assinatura MQTT| T[Telegraf]
     subgraph PI[Raspberry Pi / Docker]
-        T --> I[InfluxDB]
-        I <--> G[Grafana]
+        T -->|Escrita| I[InfluxDB]
+        I <-->|Consulta Flux| G[Grafana]
     end
-    I --> HD[External USB drive]
-    U[Authorized users] <-->|Tailscale| G
+    I --> HD[HD externo]
+    U[Usuários autorizados] <-->|Tailscale| G
 ```
 
-Tailscale is used for access to the server. Sensor publishers only need Internet access and the MQTT settings below.
+Os sensores publicam pela Internet e **não precisam do Tailscale**. Essa rede virtual é utilizada pelos computadores que acessam o Raspberry Pi. No firmware de referência, o intervalo nominal entre leituras é de cinco segundos quando há conexão.
 
-## Repository Structure
+## Organização do repositório
 
-```text
-.
-├── README.md              # Setup, operation, analysis, and publication guide
-├── Makefile               # Build the report and prepare the Overleaf archive
-├── relatorio.pdf          # Compiled report
-├── template/              # Self-contained professor's LaTeX structure
-│   ├── Proposta.tex       # Main document; original section/appendix naming retained
-│   ├── figuras/           # Only the figures used in the report
-│   ├── tabelas/           # Tables included by the document
-│   └── codigos/           # Firmware and sanitized service configurations
-├── dados/                 # Compressed original CSV, query, manifest, reference tables
-└── analise/               # Numerical analysis and the six report charts
-```
-
-`resultados/` and `entregas/` are generated locally and excluded from Git. Earlier drafts, unused images, old exports, and editing utilities are outside this repository.
-
-## Publish Sensor Readings
-
-### Hardware and Libraries
-
-The supplied firmware targets **NodeMCU 1.0 / ESP8266**, with a **DHT11 on D4 (GPIO2)**. Install the ESP8266 board support package, PubSubClient, and the Adafruit DHT sensor library and its Adafruit Unified Sensor dependency in Arduino IDE.
-
-Other boards, including ESP32, require matching board support, Wi-Fi headers, pin definitions, and chip-ID generation. The supplied sketch is the ESP8266 reference implementation, not a universal sketch.
-
-1. Open `template/codigos/firmware_esp8266.ino`. If Arduino IDE asks to place it inside a same-named sketch folder, accept and edit that local copy.
-2. Set `NOME_DO_SEU_WIFI`, `SENHA_DO_SEU_WIFI`, and the sensor pin/type for the actual wiring. Keep real credentials out of Git.
-3. Select the board and serial port, upload, and open Serial Monitor at **115200 baud**.
-4. Confirm the generated `sensor_id` and published messages. Each device must have a unique MQTT client ID.
-
-### MQTT Contract
-
-| Setting | Value |
+| Caminho | Conteúdo e finalidade |
 | :-- | :-- |
-| Broker | `broker.hivemq.com` |
-| ESP TCP port | `1883` |
-| Topic | `grupo_microcontroladores_2026.1/sensores` |
-| Username/password | None for this public broker |
-| Fields | `sensor_id` (string), `temperatura` and `umidade` (numbers) |
+| `infraestrutura-monitoramento-temperatura-umidade.pdf` | Relatório compilado para leitura e entrega. |
+| `docs/` | Projeto LaTeX completo, com a estrutura interna do modelo do professor. |
+| `docs/Proposta.tex` | Documento principal; inclui as seções, os apêndices e a bibliografia. |
+| `docs/figuras/` | Fotografias, arquitetura, mapa e os seis gráficos utilizados no relatório. |
+| `docs/tabelas/` | Tabelas de estatísticas incluídas no documento. |
+| `docs/codigos/` | Firmware e configurações apresentados nos apêndices, com credenciais substituídas por marcadores. |
+| `data/` | Exportação original comprimida, consulta Flux, manifesto de integridade e tabelas de referência. |
+| `analysis/` | Processamento numérico, auditoria dos registros e geração dos gráficos. |
+| `Makefile` | Comandos para compilar o relatório e preparar o ZIP do Overleaf. |
+| `build/` | Saídas locais da análise e arquivos temporários de compilação; não versionados. |
+| `dist/` | ZIP preparado para o Overleaf; gerado localmente e não versionado. |
 
-Example payload:
+Os nomes internos `Proposta.tex`, `section*.tex` e `appen*.tex` foram preservados para facilitar a substituição dos arquivos no projeto do professor. Os códigos dos apêndices também são os arquivos de referência do projeto, evitando cópias divergentes.
+
+## Enviar leituras de um sensor
+
+### 1. Preparar a placa e o ambiente
+
+O [firmware fornecido](docs/codigos/firmware_esp8266.ino) corresponde ao **NodeMCU 1.0 com ESP8266**, usando **DHT11 no pino D4, equivalente ao GPIO2**. A conexão elétrica deve respeitar a identificação dos terminais do módulo efetivamente utilizado.
+
+No Arduino IDE, instale o suporte à placa ESP8266 e as bibliotecas PubSubClient, DHT sensor library e Adafruit Unified Sensor. O ambiente registrado no relatório utilizou núcleo ESP8266 3.1.2, PubSubClient 2.8, DHT sensor library 1.4.7 e Adafruit Unified Sensor 1.1.15.
+
+> [!IMPORTANT]
+> **Outras placas:** o exemplo é específico para ESP8266. Para ESP32 ou outro modelo, adapte o suporte à placa, o cabeçalho de Wi-Fi, a pinagem e a geração do identificador. Preserve o formato da mensagem e um `sensor_id` único e estável para cada dispositivo.
+
+### 2. Configurar e gravar o firmware
+
+1. Abra `docs/codigos/firmware_esp8266.ino`. Caso a IDE solicite uma pasta com o mesmo nome do sketch, aceite e trabalhe nessa cópia local.
+2. Substitua `NOME_DO_SEU_WIFI` e `SENHA_DO_SEU_WIFI`. Confira `DHTPIN` e `DHTTYPE` conforme a montagem.
+3. Selecione a placa e a porta serial e envie o programa.
+4. Abra o Monitor Serial em **115200 baud**. Confira a conexão Wi-Fi, a conexão MQTT, o `sensor_id` gerado e as mensagens publicadas.
+5. Mantenha a placa alimentada. A IDE e o navegador podem ser fechados; se a alimentação vier do notebook, verifique seu comportamento ao suspender ou fechar a tampa.
+
+### 3. Manter o contrato MQTT
+
+| Parâmetro | Valor utilizado |
+| :-- | :-- |
+| Servidor | `broker.hivemq.com` |
+| Porta TCP dos sensores e do Telegraf | `1883` |
+| Tópico | `grupo_microcontroladores_2026.1/sensores` |
+| Autenticação no broker público | Sem usuário e senha. |
+| Identificação | `sensor_id`, como texto. |
+| Medições | `temperatura` e `umidade`, como números. |
+
+Exemplo de mensagem:
 
 ```json
 {"sensor_id":"ESP8266-DHT11-350D9D","temperatura":25.4,"umidade":73.0}
 ```
 
-The [HiveMQ WebSocket client](https://www.hivemq.com/demos/websocket-client/) can subscribe to the same topic using host `broker.hivemq.com`, port **8884**, and SSL enabled.
+Para conferir a recepção no [cliente WebSocket do HiveMQ](https://www.hivemq.com/demos/websocket-client/), use o mesmo servidor, porta **8884**, SSL ativado e nenhum usuário ou senha. Conecte e adicione uma assinatura para o tópico do projeto.
 
-> [!NOTE]
-> This experiment uses a public broker, unauthenticated publishing, and QoS 0. Topics and payloads are public; messages are not guaranteed to survive outages. Do not publish passwords or personal data. A private deployment should use an authenticated broker and TLS, with matching publisher and consumer settings.
+> [!WARNING]
+> **Broker público:** as mensagens não têm autenticação e podem ser lidas por terceiros. O projeto utiliza QoS 0 e não mantém uma fila persistente no sensor para recuperar leituras após interrupções. Não publique credenciais ou dados pessoais. Uma implantação privada requer broker autenticado e TLS, configurados tanto nos publicadores quanto no consumidor.
 
-## Resume the Existing Raspberry Pi
+## Retomar a instalação existente
 
-These steps apply to the existing installation described in the report. They do not require reinitializing the database or replacing its credentials.
+Este procedimento se aplica ao Raspberry Pi já configurado. As credenciais e os volumes existentes devem ser preservados.
 
-1. Connect the external drive and power supply. Confirm the Raspberry Pi has a persistent Wi-Fi profile for the current network or a working Ethernet connection. Login at the local console is not required for background services.
-2. Access the Pi through SSH using its current LAN or Tailscale address. Tailscale membership and access are managed by the professor.
-3. **Verify the external drive before starting database writes**:
+### 1. Conferir alimentação, rede e armazenamento
+
+Conecte o HD antes de energizar o Raspberry Pi. Confirme uma conexão Ethernet funcional ou um perfil Wi-Fi persistente para a rede atual. Os serviços em segundo plano não exigem login no monitor local.
+
+Acesse o terminal do Raspberry Pi por SSH, usando seu endereço atual na rede local ou no Tailscale:
+
+```bash
+ssh iot@<IP_DO_RASPBERRY>
+```
+
+Confira o armazenamento:
 
 ```bash
 lsblk -f
@@ -95,76 +114,134 @@ findmnt /mnt/hd-externo-500GB
 df -hT /mnt/hd-externo-500GB
 ```
 
-The mount must correspond to the external drive, not the SD card's root filesystem. Appendix C records the original UUID and mount options. A replacement drive has its own UUID and must be configured accordingly.
+> [!CAUTION]
+> **Confira o volume antes de iniciar a coleta.** O caminho deve corresponder ao HD externo, e não ao diretório homônimo no cartão microSD. Se a montagem estiver ausente, resolva-a antes de iniciar o banco. O Apêndice C registra o UUID e as opções utilizados; outro HD terá seu próprio UUID. Não formate nem reinicialize o volume existente.
 
-4. Inspect and resume the existing services:
+O Raspberry Pi 4 Model B dispõe de Wi-Fi integrado; nesta instalação, foi utilizado o adaptador USB TP-Link identificado como `wlan1`. Em outra montagem, confira o nome da interface com `nmcli device status` antes de configurar a rede.
+
+### 2. Iniciar e verificar os serviços
 
 ```bash
 sudo systemctl start docker
-docker compose -f /home/iot/compose.yaml ps
-# Also starts containers explicitly stopped at the end of the experiment:
 docker compose -f /home/iot/compose.yaml up -d
+docker compose -f /home/iot/compose.yaml ps
 docker logs --tail 50 telegraf-mqtt
 curl -fsS http://127.0.0.1:8086/health
 curl -fsS http://127.0.0.1:3000/api/health
 ```
 
-5. Power one sensor and verify that its recent temperature and humidity points arrive in InfluxDB. Then connect the remaining publishers. The `last()` Flux query in Appendix C checks recent values by sensor and field.
-6. On an authorized device connected to Tailscale, open `http://<RASPBERRY_TAILSCALE_IP>:3000` and log into the existing Grafana installation. Use its current Tailscale IP; this repository does not assign it.
+> [!IMPORTANT]
+> **Retomada após encerramento:** a política `restart: unless-stopped` mantém parados os contêineres encerrados explicitamente. O comando `up -d` os inicia novamente. Essa política não corrige falhas físicas no HD, ausência de montagem ou credenciais Wi-Fi inválidas.
 
-The Docker services use `restart: unless-stopped`. An explicitly stopped container must be started again. Automatic restarts do not repair a disconnected USB drive, invalid Wi-Fi credentials, or a missing mount. The setup has no durable sensor-side queue to recover readings lost while the server is unavailable.
+### 3. Confirmar a chegada das leituras
 
-### New Installation or New Collection
+Energize um sensor e confira uma mensagem no HiveMQ. No InfluxDB, execute a consulta abaixo para verificar os campos recentes por identificador:
 
-The Compose and Telegraf files in `template/codigos/` are sanitized configuration references. Fill their credential placeholders **in local copies**, ensure the drive is mounted, and match the InfluxDB organization, bucket, and write token. The original layout uses `/home/iot/compose.yaml` and `/home/iot/etc/telegraf.conf`.
+```flux
+from(bucket: "my-bucket")
+  |> range(start: -10m)
+  |> filter(fn: (r) => r._measurement == "leituras")
+  |> filter(fn: (r) =>
+      r._field == "temperatura" or r._field == "umidade")
+  |> last()
+  |> keep(columns: ["_time", "_field", "_value", "sensor_id"])
+```
 
-The reported service versions were InfluxDB 2.7.12, Telegraf 1.31.3, and Grafana 13.0.2. The archived Compose example uses broader image tags; select and test explicit versions when rebuilding. Initial database environment variables do not reset an already initialized database.
+Confirme temperatura e umidade recentes para o ID esperado. Só então conecte os demais nós. Um contêiner ativo, isoladamente, não comprova a recepção de dados.
 
-Grafana dashboards remain in the existing Grafana volume; their JSON exports are not included here. On a fresh installation, configure an InfluxDB Flux data source for the same organization and bucket, and create panels for measurement `leituras`, fields `temperatura` and `umidade`, grouped by `sensor_id`.
+### 4. Acessar o Grafana
 
-For a new collection, define a new time window and preserve the previous dataset. Use `dados/consulta.flux` as the export-query reference, adjusting the start and stop timestamps. Retain the sensor IDs, document any new hardware or placement, and verify reception before leaving the installation unattended.
+No computador de visualização, conecte o Tailscale à rede autorizada pelo professor e abra:
 
-## Dataset and Analysis
+```text
+http://<IP_TAILSCALE_DO_RASPBERRY>:3000
+```
 
-The recorded window is **26 November 2026, 17:00, through 1 December 2026, 17:00 (UTC−3)**: **120 hours / five complete days**, with an exclusive upper bound.
+Entre com as credenciais existentes do Grafana. O professor administra os convites e as permissões do Tailscale. A autorização nessa rede e o login no Grafana são controles distintos; o acesso aos painéis também não implica autorização de SSH.
 
-- Four associated sensor IDs: `12CFA4`, `350D9D`, `DD4CD5`, and `4854A7`.
-- 621,129 numeric field records in the original export.
-- 310,304 complete temperature/humidity pairs; 520 incomplete instants and one unassociated field record are audited separately.
-- Coverage is the fraction of minutes with at least one complete pair. It is not electrical uptime or MQTT delivery rate.
-- Seven pairs with humidity zero and `0 <= temperature < 1 °C` are excluded only from the descriptive tables. All indicators and N are recalculated. Raw records, hourly curves, and coverage retain these pairs; their cause was not established.
+## Preparar outra instalação ou uma nova coleta
 
-`dados/leituras.csv.gz` is a lossless gzip copy of the original annotated InfluxDB CSV. Its decompressed SHA-256 is recorded in `dados/manifesto.json`. No missing values are interpolated or replaced with zero.
+Os arquivos [Compose](docs/codigos/compose-monitoramento.yaml) e [Telegraf](docs/codigos/telegraf.conf) são referências de configuração. Para outra instalação:
 
-### Reproduce the Numerical Results
+1. Prepare Linux, Docker Engine e Docker Compose; configure a rede e a montagem persistente do HD.
+2. Trabalhe com cópias locais das configurações. Preencha as credenciais e ajuste os caminhos do armazenamento e do arquivo Telegraf. Na instalação documentada, esses arquivos estão em `/home/iot/compose.yaml` e `/home/iot/etc/telegraf.conf`.
+3. Configure organização, bucket e token do InfluxDB de forma consistente com a saída do Telegraf. Variáveis de inicialização do banco não redefinem um volume já inicializado.
+4. Configure no Grafana uma fonte InfluxDB com Flux, a organização, o bucket e uma credencial de consulta. Na rede Docker compartilhada, o endereço do banco é `http://influxdb:8086`.
+5. Crie painéis para a medida `leituras`, campos `temperatura` e `umidade`, agrupando ou filtrando pela tag `sensor_id`.
+6. Execute a verificação de recepção descrita anteriormente antes de iniciar a campanha.
 
-Use Python 3.12 or newer. Latin Modern fonts from TeX Live reproduce the report's typography; otherwise the plotting code falls back to an available serif font.
+> [!NOTE]
+> **Versões e painéis:** os serviços registrados foram InfluxDB 2.7.12, Telegraf 1.31.3 e Grafana 13.0.2. O Compose reproduz as tags utilizadas, incluindo `latest`; fixe e verifique versões ao reconstruir o ambiente. Os dashboards estão no volume da instalação existente. Este repositório não contém seus arquivos JSON de exportação.
+
+Para uma nova campanha, defina a janela temporal e preserve os dados anteriores. Use [`data/consulta.flux`](data/consulta.flux) como referência de exportação, ajustando início e fim. Registre mudanças de dispositivo e posicionamento, mantendo a associação correta dos IDs.
+
+## Dados e reprodução da análise
+
+A coleta documentada compreende **26 de novembro de 2026, às 17h, até 1 de dezembro de 2026, às 17h (UTC−3)**: **120 horas, ou cinco dias completos**, com limite final exclusivo.
+
+| Indicador | Valor |
+| :-- | --: |
+| IDs associados | 4 |
+| Valores numéricos na exportação | 621.129 |
+| Pares completos de temperatura e umidade | 310.304 |
+| Instantes com apenas um campo nos IDs associados | 520 |
+| Registro sem identificação associável | 1 |
+
+Os sufixos usados na apresentação são `12CFA4`, `350D9D`, `DD4CD5` e `4854A7`; o processamento conserva os identificadores completos.
+
+- `data/leituras.csv.gz` contém o CSV original do InfluxDB, comprimido sem perda. O SHA-256 do conteúdo descomprimido consta em `data/manifesto.json`.
+- `data/tabelas/` contém resultados de referência para conferir a reprodução.
+- A cobertura representa minutos com ao menos um par completo. Não equivale ao tempo elétrico ligado ou à taxa de entrega MQTT.
+- Sete pares com umidade zero e temperatura maior ou igual a zero e menor que 1 °C foram excluídos somente das tabelas descritivas, recalculando N e todos os indicadores. Os registros originais, as curvas horárias e a cobertura os preservam. A causa dessas ocorrências não foi determinada.
+- Ausências não são interpoladas nem substituídas por zero.
+
+### Executar a análise
+
+Requisitos: **Python 3.12 ou superior** e as dependências fixadas em `analysis/requirements.txt`. As fontes Latin Modern do TeX Live reproduzem a tipografia do artigo; sem elas, os gráficos utilizam uma fonte serifada alternativa.
+
+Execute na raiz do repositório:
 
 ```bash
 python3 -m venv .venv
-.venv/bin/pip install -r analise/requirements.txt
-.venv/bin/python analise/processar.py
+.venv/bin/pip install -r analysis/requirements.txt
+.venv/bin/python analysis/processar.py
 ```
 
-The script validates the source hash and time window, then produces normalized readings, hourly series, audit tables, and the six report charts under `resultados/final/`. Compare the resulting tables with `dados/tabelas/`. It does not overwrite the article's prose or figures. Review numerical or visual changes before copying regenerated publication assets into `template/`.
+| Arquivo | Responsabilidade |
+| :-- | :-- |
+| `analysis/configuracao.json` | Identificadores, cores e parâmetros da campanha documentada. |
+| `analysis/comum.py` | Leitura do CSV, identificação das séries e estilo dos gráficos. |
+| `analysis/processar.py` | Verificação do hash e da janela, séries horárias, cobertura, auditoria e gráficos. |
+| `analysis/estatisticas.py` | Triagem restrita às tabelas descritivas e recálculo dos indicadores. |
 
-This analysis is specific to the supplied five-day experiment, including assertions for its window and seven flagged pairs. Reusing it for a new experiment requires reviewing those checks and `analise/configuracao.json`.
+As saídas são gravadas em `build/analysis/final/`, com subpastas `dados/`, `tabelas/` e `figuras/`. Compare as tabelas geradas com `data/tabelas/`. A análise não sobrescreve o texto ou as figuras do relatório.
 
-## Build the Report and Use Overleaf
+> [!IMPORTANT]
+> **Reutilização da análise:** o processamento contém verificações específicas desta campanha, incluindo a janela de 120 horas e os sete pares sinalizados. Uma nova coleta exige revisar essas condições, o manifesto da exportação e a configuração; alterar apenas as datas não é suficiente.
 
-The article retains the professor's main file `Proposta.tex`, section files, appendices, bibliography, and bibliography style. Its content is in Portuguese.
+## Compilar o relatório e preparar o Overleaf
 
-Local requirements: GNU Make, pdfLaTeX, BibTeX, and a TeX Live installation with Portuguese language support, Latin Modern, recommended/extra LaTeX packages, and graphics packages. The document uses `listings`; Python, `minted`, and shell escape are not required for compilation.
+Requisitos locais: GNU Make, `zip`, pdfLaTeX, BibTeX e TeX Live com suporte a português, Latin Modern e os pacotes LaTeX recomendados, adicionais e gráficos. A compilação foi verificada com TeX Live 2025. Os blocos de código usam `listings`; a compilação não depende de Python, `minted` ou `shell-escape`.
 
 ```bash
 make pdf
 make overleaf
 ```
 
-`make pdf` updates `relatorio.pdf`. `make overleaf` creates `entregas/relatorio_3_overleaf.zip` containing only the self-contained LaTeX project and its required images, tables, and appendix code files.
+- `make pdf` atualiza **`infraestrutura-monitoramento-temperatura-umidade.pdf`**.
+- `make overleaf` gera **`dist/infraestrutura-monitoramento-overleaf.zip`**, contendo somente o projeto LaTeX e seus arquivos necessários.
+- Arquivos auxiliares e logs ficam em `build/latex/`.
 
-In Overleaf, upload that ZIP as a project, set **Proposta.tex** as the main document and **pdfLaTeX** as the compiler. When updating the professor's existing project, preserve the same folder structure and replace the corresponding files. The source was validated locally with TeX Live 2025; the Overleaf server build must still be checked after upload.
+### No Overleaf
 
-## Attribution
+1. Envie o ZIP gerado como um projeto ou extraia e substitua os arquivos correspondentes no projeto do professor.
+2. Preserve a estrutura interna do ZIP: `Proposta.tex` fica na raiz do projeto enviado.
+3. Selecione **Proposta.tex** como documento principal e **pdfLaTeX** como compilador; utilize TeX Live 2025, quando disponível.
+4. Recompile e confira o PDF. O pacote foi testado isoladamente, sem depender de arquivos externos ao ZIP.
 
-The report identifies the project participants and course supervisor. The professor's LaTeX template and institutional/product logos retain their respective attribution. This repository does not assign a new license to those materials.
+> [!TIP]
+> **Entrega enxuta:** o ZIP do Overleaf contém as seções, os apêndices, as figuras, as tabelas e os códigos citados no documento. Não é necessário enviar o README, o CSV da coleta ou os programas de análise para compilar o artigo.
+
+## Autoria e atribuições
+
+Os integrantes do projeto e o professor responsável estão identificados no relatório. O modelo LaTeX do professor e as marcas institucionais e dos produtos mantêm suas respectivas atribuições. O repositório não atribui uma nova licença a esses materiais.

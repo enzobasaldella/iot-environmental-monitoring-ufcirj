@@ -36,7 +36,7 @@ def eixos_tempo(ax,inicio,fim,tz):
 
 
 def gerar(captura):
-    cfg=json.loads((ROOT/'analise/configuracao.json').read_text())
+    cfg=json.loads((ROOT/'analysis/configuracao.json').read_text())
     captura=Path(captura).resolve();meta=json.loads((captura/'manifesto.json').read_text())
     if not meta['janela_completa']:
         print('Janela ainda aberta: fechamento horário não executado.');return
@@ -50,7 +50,7 @@ def gerar(captura):
     desconhecidos=origem[~origem.sensor_id.isin(cfg['sensores'])]
     df=origem[origem.sensor_id.isin(cfg['sensores'])].copy()
     ids=[sid for sid in cfg['sensores'] if sid in set(df.sensor_id)]
-    out=ROOT/'resultados/final';figuras=out/'figuras';tabelas=out/'tabelas';dados=out/'dados'
+    out=ROOT/'build/analysis/final';figuras=out/'figuras';tabelas=out/'tabelas';dados=out/'dados'
     for d in [figuras,tabelas,dados]:d.mkdir(parents=True,exist_ok=True)
     origem.drop(columns='instante').to_csv(dados/'leituras_normalizadas.csv',index=False)
     pares=df.pivot(index=['sensor_id','instante'],columns='campo',values='valor').reset_index()
@@ -60,7 +60,7 @@ def gerar(captura):
     for frame,arquivo in [(marcados,'pares_sinalizados'),(incompletos,'pares_incompletos')]:
         frame=frame.copy();frame['timestamp_local']=frame.instante.dt.tz_convert(tz).map(lambda t:t.isoformat())
         frame.rename(columns={'instante':'timestamp_utc'}).to_csv(tabelas/(arquivo+'.csv'),index=False)
-    ocupacao={};conjunta={};horario={};resumos=[];extremos=[];horarias=[];janelas=[];sensibilidade=[]
+    conjunta={};horario={};resumos=[];extremos=[];horarias=[];janelas=[];sensibilidade=[]
     for sid in ids:
         p=pares[pares.sensor_id.eq(sid)].set_index('instante')
         ambas=p[list(FIELDS)].notna().all(axis=1)
@@ -92,7 +92,6 @@ def gerar(captura):
             agg['q25']=s.resample('1h').quantile(.25).reindex(horas)
             agg['q75']=s.resample('1h').quantile(.75).reindex(horas)
             occ=s.resample('1min').count().reindex(minutos,fill_value=0).gt(0)
-            ocupacao[(sid,campo)]=occ
             agg['minutos_com_campo']=occ.resample('1h').sum().reindex(horas,fill_value=0)
             agg['cobertura_campo_pct']=agg.minutos_com_campo/60*100
             agg['minutos_com_par']=conjunta[sid].resample('1h').sum().reindex(horas,fill_value=0)
@@ -137,7 +136,6 @@ def gerar(captura):
     plt.rcParams.update({'font.size':11,'axes.labelsize':11,'xtick.labelsize':10.5,
                          'ytick.labelsize':10.5,'legend.fontsize':10.5})
     x=horas+pd.Timedelta(minutes=30)
-    colors=[perfil(s,cfg)['cor'] for s in ids]
     # Shared-hour curves and individual hourly means. Empty hours are NaN gaps.
     for sid_unico in [None,*ids]:
         fig,axes=plt.subplots(2,1,figsize=(6.3,4.35),sharex=True,layout='constrained')
@@ -196,7 +194,7 @@ if __name__=='__main__':
     import shutil
     with tempfile.TemporaryDirectory() as tmp:
         destino=Path(tmp)
-        shutil.copy2(ROOT/'dados/manifesto.json',destino/'manifesto.json')
-        with gzip.open(ROOT/'dados/leituras.csv.gz','rb') as src, (destino/'influx_anotado.csv').open('wb') as dst:
+        shutil.copy2(ROOT/'data/manifesto.json',destino/'manifesto.json')
+        with gzip.open(ROOT/'data/leituras.csv.gz','rb') as src, (destino/'influx_anotado.csv').open('wb') as dst:
             shutil.copyfileobj(src,dst)
         gerar(destino)

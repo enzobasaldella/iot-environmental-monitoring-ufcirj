@@ -18,7 +18,7 @@ Depois da gravação, o próprio microcontrolador executa a aquisição e utiliz
     \label{fig:nodemcu}
 \end{figure}
 
-O servidor é um Raspberry Pi 4 Model B, revisão 1.2, com arquitetura de 64 bits. O sistema operacional e suas configurações permanecem no cartão microSD, cuja partição raiz utiliza ext4. Para a persistência do InfluxDB, foi empregado um HD USB de 500 GB nominais, com volume exFAT e rótulo \arquivo{Dados}. A Figura~\ref{fig:raspberry-hd} mostra os componentes do servidor. A conexão do Raspberry à rede local utilizou um adaptador Wi-Fi USB TP-Link, identificado como \arquivo{wlan1}.
+O servidor é um Raspberry Pi 4 Model B, revisão 1.2, com arquitetura de 64 bits. O sistema operacional e suas configurações permanecem no cartão microSD, cuja partição raiz utiliza ext4. Para a persistência do InfluxDB, foi empregado um HD USB de 500 GB nominais, com volume exFAT e rótulo \arquivo{Dados}. A Figura~\ref{fig:raspberry-hd} mostra os componentes do servidor. Embora o Raspberry Pi disponha de Wi-Fi integrado \cite{raspberry-pi4}, a conexão à rede local nesta montagem utilizou um adaptador USB TP-Link, identificado pelo sistema como \arquivo{wlan1}.
 
 \begin{figure}[H]
     \centering
