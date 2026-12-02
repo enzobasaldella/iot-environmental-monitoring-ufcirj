@@ -4,7 +4,7 @@ Projeto da disciplina **Microcontroladores e Sistemas Embarcados**, do curso de 
 
 **[Ler o relatório](infraestrutura-monitoramento-temperatura-umidade.pdf)** · **[Consultar o código LaTeX](docs/Proposta.tex)** · **[Abrir o firmware de referência](docs/codigos/firmware_esp8266.ino)**
 
-> [!NOTA]
+> [!NOTE]
 > **Por onde começar:** para reutilizar o Raspberry Pi do projeto, siga [Retomar a instalação existente](#retomar-a-instalação-existente). Para configurar uma placa, veja [Enviar leituras de um sensor](#enviar-leituras-de-um-sensor). O relatório reúne o desenvolvimento, as dificuldades, as soluções e os resultados da coleta.
 
 ## Visão geral
