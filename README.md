@@ -4,9 +4,6 @@ Projeto da disciplina **Microcontroladores e Sistemas Embarcados**, do curso de 
 
 **[Ler o relatório](infraestrutura-monitoramento-temperatura-umidade.pdf)** · **[Consultar o código LaTeX](documentacao/Proposta.tex)** · **[Abrir o firmware de referência](documentacao/codigos/firmware_esp8266.ino)**
 
-> [!NOTE]
-> **Por onde começar:** para reutilizar o Raspberry Pi do projeto, siga [Retomar a instalação existente](#retomar-a-instalação-existente). Para configurar uma placa, veja [Enviar leituras de um sensor](#enviar-leituras-de-um-sensor). O relatório reúne o desenvolvimento, as dificuldades, as soluções e os resultados da coleta.
-
 ## Visão geral
 
 | Componente | Função no projeto |
@@ -45,9 +42,8 @@ Os sensores publicam pela Internet e **não precisam do Tailscale**. Essa rede v
 | `documentacao/codigos/` | Firmware e configurações apresentados nos apêndices, com credenciais substituídas por marcadores. |
 | `dados/` | Exportação original comprimida, consulta Flux, manifesto de integridade e tabelas de referência. |
 | `analise/` | Processamento numérico, auditoria dos registros e geração dos gráficos. |
-| `Makefile` | Comandos para compilar o relatório e preparar o ZIP do Overleaf. |
+| `Makefile` | Comando para compilar o relatório. |
 | `compilacao/` | Saídas locais da análise e arquivos temporários de compilação; não versionados. |
-| `distribuicao/` | ZIP preparado para o Overleaf; gerado localmente e não versionado. |
 
 Os nomes internos `Proposta.tex`, `section*.tex` e `appen*.tex` foram preservados para facilitar a substituição dos arquivos no projeto do professor. Os códigos dos apêndices também são os arquivos de referência do projeto, evitando cópias divergentes.
 
@@ -59,8 +55,7 @@ O [firmware fornecido](documentacao/codigos/firmware_esp8266.ino) corresponde ao
 
 No Arduino IDE, instale o suporte à placa ESP8266 e as bibliotecas PubSubClient, DHT sensor library e Adafruit Unified Sensor. O ambiente registrado no relatório utilizou núcleo ESP8266 3.1.2, PubSubClient 2.8, DHT sensor library 1.4.7 e Adafruit Unified Sensor 1.1.15.
 
-> [!IMPORTANT]
-> **Outras placas:** o exemplo é específico para ESP8266. Para ESP32 ou outro modelo, adapte o suporte à placa, o cabeçalho de Wi-Fi, a pinagem e a geração do identificador. Preserve o formato da mensagem e um `sensor_id` único e estável para cada dispositivo.
+> **Compatibilidade:** o exemplo é específico para ESP8266. Para ESP32 ou outra placa, adapte o suporte, a biblioteca de Wi-Fi, a pinagem e a geração do identificador. Preserve o formato da mensagem e um `sensor_id` único e estável.
 
 ### 2. Configurar e gravar o firmware
 
@@ -89,8 +84,7 @@ Exemplo de mensagem:
 
 Para conferir a recepção no [cliente WebSocket do HiveMQ](https://www.hivemq.com/demos/websocket-client/), use o mesmo servidor, porta **8884**, SSL ativado e nenhum usuário ou senha. Conecte e adicione uma assinatura para o tópico do projeto.
 
-> [!WARNING]
-> **Broker público:** as mensagens não têm autenticação e podem ser lidas por terceiros. O projeto utiliza QoS 0 e não mantém uma fila persistente no sensor para recuperar leituras após interrupções. Não publique credenciais ou dados pessoais. Uma implantação privada requer broker autenticado e TLS, configurados tanto nos publicadores quanto no consumidor.
+> **Atenção — broker público:** as mensagens não têm autenticação e podem ser lidas por terceiros. O projeto usa QoS 0 e não mantém uma fila persistente para recuperar leituras após interrupções. Não publique credenciais nem dados pessoais. Uma implantação privada requer autenticação e TLS nos sensores e no consumidor.
 
 ## Retomar a instalação existente
 
@@ -114,8 +108,7 @@ findmnt /mnt/hd-externo-500GB
 df -hT /mnt/hd-externo-500GB
 ```
 
-> [!CAUTION]
-> **Confira o volume antes de iniciar a coleta.** O caminho deve corresponder ao HD externo, e não ao diretório homônimo no cartão microSD. Se a montagem estiver ausente, resolva-a antes de iniciar o banco. O Apêndice C registra o UUID e as opções utilizados; outro HD terá seu próprio UUID. Não formate nem reinicialize o volume existente.
+> **Atenção ao armazenamento:** confirme que o caminho corresponde ao HD externo, não ao diretório homônimo no cartão microSD. Se o volume não estiver montado, resolva isso antes de iniciar o banco. O Apêndice C registra o UUID e as opções usados; outro HD terá UUID próprio. Não formate nem reinicialize o volume existente.
 
 O Raspberry Pi 4 Model B dispõe de Wi-Fi integrado; nesta instalação, foi utilizado o adaptador USB TP-Link identificado como `wlan1`. Em outra montagem, confira o nome da interface com `nmcli device status` antes de configurar a rede.
 
@@ -130,8 +123,7 @@ curl -fsS http://127.0.0.1:8086/health
 curl -fsS http://127.0.0.1:3000/api/health
 ```
 
-> [!IMPORTANT]
-> **Retomada após encerramento:** a política `restart: unless-stopped` mantém parados os contêineres encerrados explicitamente. O comando `up -d` os inicia novamente. Essa política não corrige falhas físicas no HD, ausência de montagem ou credenciais Wi-Fi inválidas.
+> **Retomada:** `restart: unless-stopped` mantém parados os contêineres encerrados explicitamente. `docker compose up -d` os inicia novamente, mas não corrige falhas no HD, ausência de montagem ou credenciais Wi-Fi inválidas.
 
 ### 3. Confirmar a chegada das leituras
 
@@ -170,8 +162,7 @@ Os arquivos [Compose](documentacao/codigos/compose-monitoramento.yaml) e [Telegr
 5. Crie painéis para a medida `leituras`, campos `temperatura` e `umidade`, agrupando ou filtrando pela tag `sensor_id`.
 6. Execute a verificação de recepção descrita anteriormente antes de iniciar a campanha.
 
-> [!NOTE]
-> **Versões e painéis:** os serviços registrados foram InfluxDB 2.7.12, Telegraf 1.31.3 e Grafana 13.0.2. O Compose reproduz as tags utilizadas, incluindo `latest`; fixe e verifique versões ao reconstruir o ambiente. Os dashboards estão no volume da instalação existente. Este repositório não contém seus arquivos JSON de exportação.
+As versões registradas foram InfluxDB 2.7.12, Telegraf 1.31.3 e Grafana 13.0.2. O Compose inclui a tag `latest`; fixe as versões ao reconstruir o ambiente. Os painéis existentes permanecem no volume do Grafana e não estão exportados neste repositório.
 
 Para uma nova campanha, defina a janela temporal e preserve os dados anteriores. Use [`dados/consulta.flux`](dados/consulta.flux) como referência de exportação, ajustando início e fim. Registre mudanças de dispositivo e posicionamento, mantendo a associação correta dos IDs.
 
@@ -216,31 +207,17 @@ python3 -m venv .venv
 
 As saídas são gravadas em `compilacao/analise/final/`, com subpastas `dados/`, `tabelas/` e `figuras/`. Compare as tabelas geradas com `dados/tabelas/`. A análise não sobrescreve o texto ou as figuras do relatório.
 
-> [!IMPORTANT]
-> **Reutilização da análise:** o processamento contém verificações específicas desta campanha, incluindo a janela de 120 horas e os sete pares sinalizados. Uma nova coleta exige revisar essas condições, o manifesto da exportação e a configuração; alterar apenas as datas não é suficiente.
+> **Nova coleta:** a análise verifica condições específicas desta campanha, como a janela de 120 horas e os sete pares sinalizados. Revise essas condições, o manifesto e a configuração; alterar apenas as datas não basta.
 
-## Compilar o relatório e preparar o Overleaf
+## Compilar o relatório
 
-Requisitos locais: GNU Make, `zip`, pdfLaTeX, BibTeX e TeX Live com suporte a português, Latin Modern e os pacotes LaTeX recomendados, adicionais e gráficos. A compilação foi verificada com TeX Live 2025. Os blocos de código usam `listings`; a compilação não depende de Python, `minted` ou `shell-escape`.
+Requisitos: GNU Make, pdfLaTeX, BibTeX e TeX Live com suporte a português, Latin Modern e os pacotes LaTeX recomendados, adicionais e gráficos. A compilação foi verificada com TeX Live 2025.
 
 ```bash
 make pdf
-make overleaf
 ```
 
-- `make pdf` atualiza **`infraestrutura-monitoramento-temperatura-umidade.pdf`**.
-- `make overleaf` gera **`distribuicao/infraestrutura-monitoramento-overleaf.zip`**, contendo somente o projeto LaTeX e seus arquivos necessários.
-- Arquivos auxiliares e logs ficam em `compilacao/latex/`.
-
-### No Overleaf
-
-1. Envie o ZIP gerado como um projeto ou extraia e substitua os arquivos correspondentes no projeto do professor.
-2. Preserve a estrutura interna do ZIP: `Proposta.tex` fica na raiz do projeto enviado.
-3. Selecione **Proposta.tex** como documento principal e **pdfLaTeX** como compilador; utilize TeX Live 2025, quando disponível.
-4. Recompile e confira o PDF. O pacote foi testado isoladamente, sem depender de arquivos externos ao ZIP.
-
-> [!TIP]
-> **Entrega enxuta:** o ZIP do Overleaf contém as seções, os apêndices, as figuras, as tabelas e os códigos citados no documento. Não é necessário enviar o README, o CSV da coleta ou os programas de análise para compilar o artigo.
+O comando atualiza `infraestrutura-monitoramento-temperatura-umidade.pdf`. Os arquivos auxiliares e logs ficam em `compilacao/latex/`.
 
 ## Autoria e atribuições
 
