@@ -1,5 +1,5 @@
-build/
-dist/
+compilacao/
+distribuicao/
 .venv/
 __pycache__/
 *.pyc

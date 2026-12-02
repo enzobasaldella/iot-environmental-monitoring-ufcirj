@@ -2,7 +2,7 @@
 
 Projeto da disciplina **Microcontroladores e Sistemas Embarcados**, do curso de **Engenharia de Computação da UFCIRJ**. A infraestrutura reúne leituras de sensores DHT11 conectados a placas ESP em redes distintas, armazena os dados em um Raspberry Pi e permite acompanhá-los pelo Grafana.
 
-**[Ler o relatório](infraestrutura-monitoramento-temperatura-umidade.pdf)** · **[Consultar o código LaTeX](docs/Proposta.tex)** · **[Abrir o firmware de referência](docs/codigos/firmware_esp8266.ino)**
+**[Ler o relatório](infraestrutura-monitoramento-temperatura-umidade.pdf)** · **[Consultar o código LaTeX](documentacao/Proposta.tex)** · **[Abrir o firmware de referência](documentacao/codigos/firmware_esp8266.ino)**
 
 > [!NOTE]
 > **Por onde começar:** para reutilizar o Raspberry Pi do projeto, siga [Retomar a instalação existente](#retomar-a-instalação-existente). Para configurar uma placa, veja [Enviar leituras de um sensor](#enviar-leituras-de-um-sensor). O relatório reúne o desenvolvimento, as dificuldades, as soluções e os resultados da coleta.
@@ -38,16 +38,16 @@ Os sensores publicam pela Internet e **não precisam do Tailscale**. Essa rede v
 | Caminho | Conteúdo e finalidade |
 | :-- | :-- |
 | `infraestrutura-monitoramento-temperatura-umidade.pdf` | Relatório compilado para leitura e entrega. |
-| `docs/` | Projeto LaTeX completo, com a estrutura interna do modelo do professor. |
-| `docs/Proposta.tex` | Documento principal; inclui as seções, os apêndices e a bibliografia. |
-| `docs/figuras/` | Fotografias, arquitetura, mapa e os seis gráficos utilizados no relatório. |
-| `docs/tabelas/` | Tabelas de estatísticas incluídas no documento. |
-| `docs/codigos/` | Firmware e configurações apresentados nos apêndices, com credenciais substituídas por marcadores. |
-| `data/` | Exportação original comprimida, consulta Flux, manifesto de integridade e tabelas de referência. |
-| `analysis/` | Processamento numérico, auditoria dos registros e geração dos gráficos. |
+| `documentacao/` | Projeto LaTeX completo, com a estrutura interna do modelo do professor. |
+| `documentacao/Proposta.tex` | Documento principal; inclui as seções, os apêndices e a bibliografia. |
+| `documentacao/figuras/` | Fotografias, arquitetura, mapa e os seis gráficos utilizados no relatório. |
+| `documentacao/tabelas/` | Tabelas de estatísticas incluídas no documento. |
+| `documentacao/codigos/` | Firmware e configurações apresentados nos apêndices, com credenciais substituídas por marcadores. |
+| `dados/` | Exportação original comprimida, consulta Flux, manifesto de integridade e tabelas de referência. |
+| `analise/` | Processamento numérico, auditoria dos registros e geração dos gráficos. |
 | `Makefile` | Comandos para compilar o relatório e preparar o ZIP do Overleaf. |
-| `build/` | Saídas locais da análise e arquivos temporários de compilação; não versionados. |
-| `dist/` | ZIP preparado para o Overleaf; gerado localmente e não versionado. |
+| `compilacao/` | Saídas locais da análise e arquivos temporários de compilação; não versionados. |
+| `distribuicao/` | ZIP preparado para o Overleaf; gerado localmente e não versionado. |
 
 Os nomes internos `Proposta.tex`, `section*.tex` e `appen*.tex` foram preservados para facilitar a substituição dos arquivos no projeto do professor. Os códigos dos apêndices também são os arquivos de referência do projeto, evitando cópias divergentes.
 
@@ -55,7 +55,7 @@ Os nomes internos `Proposta.tex`, `section*.tex` e `appen*.tex` foram preservado
 
 ### 1. Preparar a placa e o ambiente
 
-O [firmware fornecido](docs/codigos/firmware_esp8266.ino) corresponde ao **NodeMCU 1.0 com ESP8266**, usando **DHT11 no pino D4, equivalente ao GPIO2**. A conexão elétrica deve respeitar a identificação dos terminais do módulo efetivamente utilizado.
+O [firmware fornecido](documentacao/codigos/firmware_esp8266.ino) corresponde ao **NodeMCU 1.0 com ESP8266**, usando **DHT11 no pino D4, equivalente ao GPIO2**. A conexão elétrica deve respeitar a identificação dos terminais do módulo efetivamente utilizado.
 
 No Arduino IDE, instale o suporte à placa ESP8266 e as bibliotecas PubSubClient, DHT sensor library e Adafruit Unified Sensor. O ambiente registrado no relatório utilizou núcleo ESP8266 3.1.2, PubSubClient 2.8, DHT sensor library 1.4.7 e Adafruit Unified Sensor 1.1.15.
 
@@ -64,7 +64,7 @@ No Arduino IDE, instale o suporte à placa ESP8266 e as bibliotecas PubSubClient
 
 ### 2. Configurar e gravar o firmware
 
-1. Abra `docs/codigos/firmware_esp8266.ino`. Caso a IDE solicite uma pasta com o mesmo nome do sketch, aceite e trabalhe nessa cópia local.
+1. Abra `documentacao/codigos/firmware_esp8266.ino`. Caso a IDE solicite uma pasta com o mesmo nome do sketch, aceite e trabalhe nessa cópia local.
 2. Substitua `NOME_DO_SEU_WIFI` e `SENHA_DO_SEU_WIFI`. Confira `DHTPIN` e `DHTTYPE` conforme a montagem.
 3. Selecione a placa e a porta serial e envie o programa.
 4. Abra o Monitor Serial em **115200 baud**. Confira a conexão Wi-Fi, a conexão MQTT, o `sensor_id` gerado e as mensagens publicadas.
@@ -161,7 +161,7 @@ Entre com as credenciais existentes do Grafana. O professor administra os convit
 
 ## Preparar outra instalação ou uma nova coleta
 
-Os arquivos [Compose](docs/codigos/compose-monitoramento.yaml) e [Telegraf](docs/codigos/telegraf.conf) são referências de configuração. Para outra instalação:
+Os arquivos [Compose](documentacao/codigos/compose-monitoramento.yaml) e [Telegraf](documentacao/codigos/telegraf.conf) são referências de configuração. Para outra instalação:
 
 1. Prepare Linux, Docker Engine e Docker Compose; configure a rede e a montagem persistente do HD.
 2. Trabalhe com cópias locais das configurações. Preencha as credenciais e ajuste os caminhos do armazenamento e do arquivo Telegraf. Na instalação documentada, esses arquivos estão em `/home/iot/compose.yaml` e `/home/iot/etc/telegraf.conf`.
@@ -173,7 +173,7 @@ Os arquivos [Compose](docs/codigos/compose-monitoramento.yaml) e [Telegraf](docs
 > [!NOTE]
 > **Versões e painéis:** os serviços registrados foram InfluxDB 2.7.12, Telegraf 1.31.3 e Grafana 13.0.2. O Compose reproduz as tags utilizadas, incluindo `latest`; fixe e verifique versões ao reconstruir o ambiente. Os dashboards estão no volume da instalação existente. Este repositório não contém seus arquivos JSON de exportação.
 
-Para uma nova campanha, defina a janela temporal e preserve os dados anteriores. Use [`data/consulta.flux`](data/consulta.flux) como referência de exportação, ajustando início e fim. Registre mudanças de dispositivo e posicionamento, mantendo a associação correta dos IDs.
+Para uma nova campanha, defina a janela temporal e preserve os dados anteriores. Use [`dados/consulta.flux`](dados/consulta.flux) como referência de exportação, ajustando início e fim. Registre mudanças de dispositivo e posicionamento, mantendo a associação correta dos IDs.
 
 ## Dados e reprodução da análise
 
@@ -189,32 +189,32 @@ A coleta documentada compreende **26 de novembro de 2026, às 17h, até 1 de dez
 
 Os sufixos usados na apresentação são `12CFA4`, `350D9D`, `DD4CD5` e `4854A7`; o processamento conserva os identificadores completos.
 
-- `data/leituras.csv.gz` contém o CSV original do InfluxDB, comprimido sem perda. O SHA-256 do conteúdo descomprimido consta em `data/manifesto.json`.
-- `data/tabelas/` contém resultados de referência para conferir a reprodução.
+- `dados/leituras.csv.gz` contém o CSV original do InfluxDB, comprimido sem perda. O SHA-256 do conteúdo descomprimido consta em `dados/manifesto.json`.
+- `dados/tabelas/` contém resultados de referência para conferir a reprodução.
 - A cobertura representa minutos com ao menos um par completo. Não equivale ao tempo elétrico ligado ou à taxa de entrega MQTT.
 - Sete pares com umidade zero e temperatura maior ou igual a zero e menor que 1 °C foram excluídos somente das tabelas descritivas, recalculando N e todos os indicadores. Os registros originais, as curvas horárias e a cobertura os preservam. A causa dessas ocorrências não foi determinada.
 - Ausências não são interpoladas nem substituídas por zero.
 
 ### Executar a análise
 
-Requisitos: **Python 3.12 ou superior** e as dependências fixadas em `analysis/requirements.txt`. As fontes Latin Modern do TeX Live reproduzem a tipografia do artigo; sem elas, os gráficos utilizam uma fonte serifada alternativa.
+Requisitos: **Python 3.12 ou superior** e as dependências fixadas em `analise/requirements.txt`. As fontes Latin Modern do TeX Live reproduzem a tipografia do artigo; sem elas, os gráficos utilizam uma fonte serifada alternativa.
 
 Execute na raiz do repositório:
 
 ```bash
 python3 -m venv .venv
-.venv/bin/pip install -r analysis/requirements.txt
-.venv/bin/python analysis/processar.py
+.venv/bin/pip install -r analise/requirements.txt
+.venv/bin/python analise/processar.py
 ```
 
 | Arquivo | Responsabilidade |
 | :-- | :-- |
-| `analysis/configuracao.json` | Identificadores, cores e parâmetros da campanha documentada. |
-| `analysis/comum.py` | Leitura do CSV, identificação das séries e estilo dos gráficos. |
-| `analysis/processar.py` | Verificação do hash e da janela, séries horárias, cobertura, auditoria e gráficos. |
-| `analysis/estatisticas.py` | Triagem restrita às tabelas descritivas e recálculo dos indicadores. |
+| `analise/configuracao.json` | Identificadores, cores e parâmetros da campanha documentada. |
+| `analise/comum.py` | Leitura do CSV, identificação das séries e estilo dos gráficos. |
+| `analise/processar.py` | Verificação do hash e da janela, séries horárias, cobertura, auditoria e gráficos. |
+| `analise/estatisticas.py` | Triagem restrita às tabelas descritivas e recálculo dos indicadores. |
 
-As saídas são gravadas em `build/analysis/final/`, com subpastas `dados/`, `tabelas/` e `figuras/`. Compare as tabelas geradas com `data/tabelas/`. A análise não sobrescreve o texto ou as figuras do relatório.
+As saídas são gravadas em `compilacao/analise/final/`, com subpastas `dados/`, `tabelas/` e `figuras/`. Compare as tabelas geradas com `dados/tabelas/`. A análise não sobrescreve o texto ou as figuras do relatório.
 
 > [!IMPORTANT]
 > **Reutilização da análise:** o processamento contém verificações específicas desta campanha, incluindo a janela de 120 horas e os sete pares sinalizados. Uma nova coleta exige revisar essas condições, o manifesto da exportação e a configuração; alterar apenas as datas não é suficiente.
@@ -229,8 +229,8 @@ make overleaf
 ```
 
 - `make pdf` atualiza **`infraestrutura-monitoramento-temperatura-umidade.pdf`**.
-- `make overleaf` gera **`dist/infraestrutura-monitoramento-overleaf.zip`**, contendo somente o projeto LaTeX e seus arquivos necessários.
-- Arquivos auxiliares e logs ficam em `build/latex/`.
+- `make overleaf` gera **`distribuicao/infraestrutura-monitoramento-overleaf.zip`**, contendo somente o projeto LaTeX e seus arquivos necessários.
+- Arquivos auxiliares e logs ficam em `compilacao/latex/`.
 
 ### No Overleaf
 

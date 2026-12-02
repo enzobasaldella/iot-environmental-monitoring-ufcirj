@@ -36,7 +36,7 @@ def eixos_tempo(ax,inicio,fim,tz):
 
 
 def gerar(captura):
-    cfg=json.loads((ROOT/'analysis/configuracao.json').read_text())
+    cfg=json.loads((ROOT/'analise/configuracao.json').read_text())
     captura=Path(captura).resolve();meta=json.loads((captura/'manifesto.json').read_text())
     if not meta['janela_completa']:
         print('Janela ainda aberta: fechamento horário não executado.');return
@@ -50,7 +50,7 @@ def gerar(captura):
     desconhecidos=origem[~origem.sensor_id.isin(cfg['sensores'])]
     df=origem[origem.sensor_id.isin(cfg['sensores'])].copy()
     ids=[sid for sid in cfg['sensores'] if sid in set(df.sensor_id)]
-    out=ROOT/'build/analysis/final';figuras=out/'figuras';tabelas=out/'tabelas';dados=out/'dados'
+    out=ROOT/'compilacao/analise/final';figuras=out/'figuras';tabelas=out/'tabelas';dados=out/'dados'
     for d in [figuras,tabelas,dados]:d.mkdir(parents=True,exist_ok=True)
     origem.drop(columns='instante').to_csv(dados/'leituras_normalizadas.csv',index=False)
     pares=df.pivot(index=['sensor_id','instante'],columns='campo',values='valor').reset_index()
@@ -194,7 +194,7 @@ if __name__=='__main__':
     import shutil
     with tempfile.TemporaryDirectory() as tmp:
         destino=Path(tmp)
-        shutil.copy2(ROOT/'data/manifesto.json',destino/'manifesto.json')
-        with gzip.open(ROOT/'data/leituras.csv.gz','rb') as src, (destino/'influx_anotado.csv').open('wb') as dst:
+        shutil.copy2(ROOT/'dados/manifesto.json',destino/'manifesto.json')
+        with gzip.open(ROOT/'dados/leituras.csv.gz','rb') as src, (destino/'influx_anotado.csv').open('wb') as dst:
             shutil.copyfileobj(src,dst)
         gerar(destino)
