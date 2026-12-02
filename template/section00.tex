@@ -1,0 +1,6 @@
+\section*{Resumo}
+\addcontentsline{toc}{section}{Resumo}
+
+O monitoramento ambiental em locais distintos requer a integração entre aquisição embarcada, comunicação e armazenamento. Este relatório apresenta o desenvolvimento de um sistema de temperatura e umidade no qual microcontroladores publicam mensagens JSON em um \termo{broker} MQTT público. A recepção é centralizada em um Raspberry Pi, com Telegraf para ingestão, InfluxDB para armazenamento temporal e Grafana para visualização. Os serviços são executados em contêineres Docker, os arquivos do banco permanecem em um HD externo e o acesso remoto utiliza o Tailscale. Durante a integração, foram corrigidos o caminho da configuração do Telegraf, a persistência da conexão de rede e o fluxo de reconexão do \termo{firmware}. A coleta em quatro pontos, entre 26 de novembro e 1 de dezembro de 2026, reuniu 310.304 pares completos em uma janela de 120 horas. A cobertura conjunta por minuto variou de 78,6\% a 97,6\%. As séries foram examinadas por estatísticas descritivas, médias horárias e intervalos sem registros, preservando os dados originais e distinguindo valores atípicos de campos ausentes.
+
+\textbf{Palavras-chave:} sistemas embarcados; MQTT; Raspberry Pi; séries temporais; monitoramento ambiental.

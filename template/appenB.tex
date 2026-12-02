@@ -1,0 +1,17 @@
+\phantomsection
+\section*{Apêndice B --- Configuração dos serviços}
+\addcontentsline{toc}{section}{Apêndice B --- Configuração dos serviços}
+\label{ap:servicos}
+
+\subsection*{Definições no Docker Compose}
+
+Trecho do Compose com os serviços de monitoramento. As credenciais foram substituídas por marcadores. O InfluxDB utiliza o diretório do HD, o Grafana mantém volume próprio e o Telegraf recebe sua configuração em modo somente de leitura.
+
+\arquivocodigo{YAML}{YAML | compose-monitoramento.yaml}{codigos/compose-monitoramento.yaml}
+
+\Needspace{14\baselineskip}
+\subsection*{Configuração do Telegraf}
+
+Consumidor MQTT e saída para o InfluxDB. O \termo{token} deve corresponder à credencial da instalação.
+
+\arquivocodigo{TOML}{TOML | telegraf.conf}{codigos/telegraf.conf}

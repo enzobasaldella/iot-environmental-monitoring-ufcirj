@@ -1,0 +1,252 @@
+%% Modelo de Relatório %%
+
+\documentclass[12pt,a4paper,numbers]{article}
+
+\usepackage{fancyvrb}
+\usepackage{amsmath,amssymb}
+\usepackage[brazilian]{babel}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\PassOptionsToPackage{obeyspaces}{url}
+\usepackage[colorlinks=false, hypertexnames=false, linkcolor=blue, urlcolor=blue,
+    citecolor=blue, pdfborder={0 0 0}]{hyperref}
+\usepackage{graphicx}
+\usepackage{psfrag}
+\usepackage{natbib}
+\usepackage{tocloft}
+\usepackage{indentfirst}
+\usepackage[small]{caption}
+\usepackage{verbatim}
+\usepackage{lineno}
+\usepackage{setspace}
+\usepackage{multirow}
+\usepackage{transparent}
+\usepackage{color}
+\usepackage{colortbl}
+\usepackage{relsize}
+\usepackage{epsfig}
+\usepackage{epstopdf}
+\usepackage{epigraph}
+\usepackage{marginnote}
+\usepackage{wallpaper}
+\usepackage{eso-pic} % Permite inserir a logo somente na capa
+\usepackage{lastpage}
+\usepackage[left=3cm,right=2cm,top=3cm,bottom=3cm]{geometry}
+\usepackage{xcolor}
+\usepackage{fancyhdr}
+\usepackage{makeidx}
+\usepackage{array}
+\usepackage{booktabs}
+\usepackage{parskip}
+\usepackage{ragged2e}
+\usepackage{longtable}
+\usepackage[nomain,acronym,toc]{glossaries}
+\usepackage[final]{pdfpages}
+\usepackage[titletoc,title]{appendix}
+\usepackage{enumitem}
+\usepackage{float}
+\usepackage{lscape}
+\usepackage{etoolbox}
+%\usepackage[subfigure]{tocloft}
+\usepackage{subfig}
+\usepackage{fvextra,xurl,needspace,tabularx}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta}
+\graphicspath{{figuras/}}
+\urlstyle{same}
+% Nomes de produtos em romano; termos estrangeiros em itálico;
+% comandos, caminhos, chaves e valores literais em monoespaçado.
+\newcommand{\arquivo}[1]{{\urlstyle{tt}\nolinkurl{#1}}}
+\newcommand{\termo}[1]{\textit{#1}}
+\newcolumntype{Y}{>{\RaggedRight\arraybackslash}X}
+\definecolor{azulinstitucional}{HTML}{00407A}
+\definecolor{verdeinstitucional}{HTML}{0085A1}
+\newcommand{\estilotabela}{%
+    \small\setstretch{1}%
+    \setlength{\parskip}{0pt}%
+    \setlength{\tabcolsep}{8pt}%
+    \renewcommand{\arraystretch}{1.30}%
+    \arrayrulecolor{verdeinstitucional}%
+}
+\newcommand{\cabecalhotabela}[1]{\textcolor{azulinstitucional}{\textbf{#1}}}
+\input{estilos-codigo}
+\setlength{\emergencystretch}{1em}
+
+% Script para separar em 2 volumes
+% VOLUME 1
+\newtoggle{volumeone}
+\toggletrue{volumeone}       % Cria o Volume I
+%\togglefalse{volumeone}     % Cria o Volume II
+
+\iftoggle{volumeone}{
+%\includeonly{section00,section01,section02,section03,section04,section05,referencias}
+}{
+%\includeonly{appenA}
+}
+
+% Configuração da página
+\setlength{\headheight}{30pt}
+\setlength{\parskip}{.25cm plus2mm minus2mm}
+\setlength{\parindent}{1.25cm}
+\setlength{\intextsep}{10pt plus 2pt minus 2pt}
+\setlength{\textfloatsep}{12pt plus 2pt minus 2pt}
+\setlength{\floatsep}{10pt plus 2pt minus 2pt}
+\captionsetup{font={small,stretch=1.1},skip=6pt}
+\captionsetup[table]{position=top,skip=6pt}
+\captionsetup[figure]{position=bottom,skip=7pt}
+
+\pagestyle{fancy}
+\fancyhf{}
+\renewcommand{\headrulewidth}{0pt}
+
+% Estrutura da logo, aplicada somente à capa
+\newcommand\BackgroundStructure{%
+    \setlength{\unitlength}{1mm}%
+    \setlength\fboxsep{2mm}%
+    \put(15,262){%
+        \includegraphics[
+            height=25mm,
+            angle=0,
+            trim=0mm 0mm 0mm 0mm,
+            clip,
+            keepaspectratio
+        ]{figuras/UFCIRJcoloridaPET}%
+    }%
+}
+
+%% Título do relatório %%
+\title{\large{\textsc{Relatório 3: monitoramento remoto de temperatura e umidade}}}
+\date{}
+\author{}
+
+\makeglossaries
+\makeindex
+
+%\input{Siglas}
+
+%\renewcommand{\appendixname}{Anexo}
+%\renewcommand{\appendixtocname}{Anexo}
+
+\begin{document}
+\hypersetup{pdftitle={Relatório 3: monitoramento remoto de temperatura e umidade}}
+
+% CAPA
+% O asterisco aplica a logo somente a esta página.
+\AddToShipoutPicture*{\BackgroundStructure}
+
+\begin{titlepage}
+    \maketitle
+    \thispagestyle{empty}
+    \vspace{-2cm}
+
+    \begin{center}
+        %\includegraphics[
+        %    width=.45\columnwidth,
+        %    trim=0mm 1mm 0mm 1mm,
+        %    clip
+        %]{capa}\\[1cm]
+
+        \vspace{0.2cm}
+
+        {\large Projeto de Desenvolvimento}\\
+        {\large para a Disciplina de Microcontroladores}\\[0.1cm]
+        {\large e Sistemas Embarcados}\\[0.4cm]
+
+
+        \vspace{0.4cm}
+        \includegraphics[height=4.7cm,keepaspectratio]{arduino_logo.png}
+        \par\vspace{0.6cm}
+
+        {\large \textbf{Proponentes:}}\\[0.3cm]
+        {\normalsize Adriano Gomes da Cunha}\\
+        {\normalsize Breno Nery de Freitas}\\
+        {\normalsize Emanuel da Silva Cabral}\\
+        {\normalsize Enzo Basaldella Gonçalves}\\
+        {\normalsize Gabriel Henrique Pires dos Santos}\\
+        {\normalsize Giselle de Matos Romão}\\
+        {\normalsize Julia Ferreira Vardiero}\\
+        {\normalsize Lucas Alves Coutinho Eckhardt}\\
+        {\normalsize Rafael Costa de Oliveira Domingues}\\
+        {\normalsize Stefanni de Paula Kapps da Silveira}\\[1.3cm]
+
+        {\large \textbf{Professor:}}\\[0.3cm]
+        {\normalsize Prof. Cristiano de Souza de Carvalho, D.Sc.}\\
+
+    \end{center}
+    \vfill
+    \begin{center}
+        {\large Petrópolis}\\[0.15cm]
+        {\large 2026}
+    \end{center}
+\end{titlepage}
+
+% Páginas internas com cabeçalho vazio e numeração no rodapé.
+\fancypagestyle{plain}{%
+    \fancyhf{}
+        \fancyfoot[C]{\thepage}
+    \renewcommand{\headrulewidth}{0pt}
+}
+\pagenumbering{roman}
+\cfoot{\thepage}
+
+% SUMÁRIO
+{\singlespacing\setlength{\parskip}{0pt}\setlength{\cftbeforesecskip}{4pt}\tableofcontents}
+\newpage
+
+% LISTA DE TABELAS
+\renewcommand{\cfttabfont}{Tabela }
+\listoftables
+\newpage
+
+% FORMATAÇÃO DA NUMERAÇÃO DAS PÁGINAS
+\pagenumbering{arabic}
+\cfoot{Pág.\ \thepage\ de\ \pageref{LastPage}}
+
+% ESPAÇAMENTO ENTRE LINHAS
+%\singlespacing
+\onehalfspacing
+%\doublespacing
+
+% Mudar os símbolos dos itens
+%\renewcommand{\labelitemi}{-}
+%\renewcommand{\labelitemii}{-}
+%\renewcommand{\labelitemiii}{-}
+
+%\linenumbers
+
+\input{section00}
+\input{section01}
+\input{section02}
+\input{section03}
+\input{section04}
+\input{section05}
+\input{section06}
+\input{section07}
+\input{section08}
+
+% REFERÊNCIAS BIBLIOGRÁFICAS
+\clearpage
+\phantomsection
+\addcontentsline{toc}{section}{Referências}
+\bibliographystyle{coppe-unsrt}
+{\singlespacing\setlength{\parskip}{0pt}\setlength{\bibsep}{4pt}\bibliography{bibliografia}}
+
+% PÁGINA DE ASSINATURAS
+%\include{assinaturas}
+
+% ANEXOS
+
+\clearpage
+\appendix
+\setcounter{section}{0}
+\setcounter{subsection}{0}
+\renewcommand{\thesection}{\arabic{section}}
+\input{appenA}
+\clearpage
+\input{appenB}
+\clearpage
+\input{appenC}
+
+\printglossaries
+\end{document}

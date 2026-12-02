@@ -1,0 +1,11 @@
+\Needspace{16\baselineskip}
+\section{Conclusão}
+\label{sec:conclusao}
+
+A implementação integrou a aquisição em redes domésticas distintas à recepção e ao armazenamento centralizados no Raspberry Pi. A publicação MQTT pelo HiveMQ, a ingestão pelo Telegraf e a persistência no InfluxDB permitiram reunir os históricos de quatro dispositivos, identificados pelo campo \arquivo{sensor_id}. O Grafana forneceu a consulta às séries, enquanto o Tailscale viabilizou o acesso remoto aos serviços. As correções dos caminhos de configuração, da permanência da rede e da montagem do armazenamento foram necessárias para estabelecer esse percurso de dados.
+
+Na janela de 120 horas, foram obtidos 310.304 pares completos de temperatura e umidade. A cobertura conjunta variou de 78,60\% a 97,60\%, demonstrando que a integração operou com continuidade diferente entre os IDs. O histórico disponível sustentou a análise das variações horárias e a comparação de intervalos comuns, mas apresentou lacunas de até 18h19min. A ausência de contador de amostras e de horário de aquisição no \termo{firmware} limitou a identificação de perdas e das causas de interrupção.
+
+A análise também distinguiu a disponibilidade de registros da qualidade dos campos recebidos. Em DD4CD5, 520 instantes continham somente temperatura, reduzindo a disponibilidade de pares completos no trecho final. A triagem das tabelas descritivas e a preservação dos dados originais permitiram interpretar os extremos sem perder a rastreabilidade do conjunto. Os períodos e campos ausentes permaneceram sem preenchimento.
+
+O objetivo de concentrar e visualizar leituras de pontos distribuídos foi alcançado nas condições verificadas. As diferenças de temperatura e umidade descrevem os registros recebidos em cada instalação; a falta de registros de calibração comparativa e posicionamento comum limita sua interpretação como diferenças exclusivamente ambientais. Dessa forma, o trabalho demonstrou a operação da cadeia de comunicação e armazenamento e, ao mesmo tempo, estabeleceu os limites de continuidade e comparabilidade que acompanham seus resultados.

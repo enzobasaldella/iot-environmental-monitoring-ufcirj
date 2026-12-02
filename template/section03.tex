@@ -1,0 +1,88 @@
+\section{Materiais e métodos}
+\label{metodologia}
+
+\subsection{Plataforma de aquisição e servidor}
+
+O nó de aquisição programado utiliza uma placa NodeMCU com microcontrolador ESP8266 e um sensor digital DHT11. O \termo{firmware}, programa gravado no microcontrolador, foi configurado para receber o sinal de dados em D4, correspondente ao GPIO2, pino de entrada e saída de uso geral, na variante NodeMCU do núcleo Arduino ESP8266. A leitura fornece temperatura em graus Celsius e umidade relativa em porcentagem. A interface USB, associada ao conversor USB--serial CH340 e à porta \arquivo{/dev/ttyUSB0}, foi utilizada para gravar o programa e acompanhar as mensagens de diagnóstico.
+
+Depois da gravação, o próprio microcontrolador executa a aquisição e utiliza o Wi-Fi local para publicar as mensagens. Assim, o computador de programação atua na preparação e no diagnóstico, enquanto a comunicação com o \termo{broker} é realizada pelo ESP8266. A alimentação USB do nó foi mantida durante os ensaios. A Figura~\ref{fig:nodemcu} apresenta a placa e o módulo sensor.
+
+\begin{figure}[H]
+    \centering
+    \makebox[\linewidth][c]{%
+        \includegraphics[height=5.35cm]{nodemcu_esp8266.png}%
+        \hspace{0.6cm}%
+        \raisebox{0.825cm}{\includegraphics[height=3.7cm]{dht11.png}}%
+    }
+    \caption{Placa NodeMCU com ESP8266 e módulo sensor DHT11.}
+    \label{fig:nodemcu}
+\end{figure}
+
+O servidor é um Raspberry Pi 4 Model B, revisão 1.2, com arquitetura de 64 bits. O sistema operacional e suas configurações permanecem no cartão microSD, cuja partição raiz utiliza ext4. Para a persistência do InfluxDB, foi empregado um HD USB de 500 GB nominais, com volume exFAT e rótulo \arquivo{Dados}. A Figura~\ref{fig:raspberry-hd} mostra os componentes do servidor. A conexão do Raspberry à rede local utilizou um adaptador Wi-Fi USB TP-Link, identificado como \arquivo{wlan1}.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=.60\linewidth]{raspberry_pi_hd_usb.png}
+    \caption{Raspberry Pi e HD externo utilizado para armazenar o banco.}
+    \label{fig:raspberry-hd}
+\end{figure}
+
+\Needspace{10\baselineskip}
+\subsection{Ambiente de execução}
+
+O Raspberry Pi utiliza Debian GNU/Linux 13.7, distribuição trixie, e kernel \mbox{\arquivo{6.18.50+rpt-rpi-v8}}. O Docker executa os serviços em contêineres, ambientes com processos e dependências próprios que compartilham o kernel do sistema. O Compose reúne suas definições em um arquivo YAML, formato textual que organiza configurações por chaves e indentação. A Tabela~\ref{tab:servicos} apresenta as versões identificadas no servidor e a função de cada componente na implementação.
+
+\begin{table}[H]
+\centering
+\estilotabela
+\caption{Ambiente de execução dos serviços no Raspberry Pi.}
+\label{tab:servicos}
+\begin{tabularx}{\linewidth}{@{}>{\RaggedRight\arraybackslash}p{3.2cm}>{\RaggedRight\arraybackslash}p{2.1cm}Y@{}}
+\toprule[0.85pt]
+\cabecalhotabela{Componente} & \cabecalhotabela{Versão} & \cabecalhotabela{Função} \\
+\midrule[0.4pt]
+Docker Engine & 29.9.0 & Execução dos contêineres. \\
+Docker Compose & 5.6.0 & Definição conjunta dos serviços, redes e montagens. \\
+Telegraf & 1.31.3 & Consumo MQTT e escrita no banco. \\
+InfluxDB OSS & 2.7.12 & Armazenamento das séries temporais. \\
+Grafana OSS & 13.0.2 & Consulta e apresentação das leituras. \\
+Tailscale & 1.104.4 & Acesso remoto ao servidor pela rede virtual. \\
+\bottomrule[0.65pt]
+\end{tabularx}
+\end{table}
+
+Para a programação do nó, foi utilizado o Arduino IDE 2.3.11, ambiente integrado de edição, compilação e gravação, com o núcleo ESP8266 3.1.2 e o perfil \mbox{\arquivo{NodeMCU 1.0 (ESP-12E Module)}}. Esse núcleo fornece o suporte à placa no ambiente Arduino. O programa emprega as bibliotecas PubSubClient 2.8, DHT sensor library 1.4.7 e Adafruit Unified Sensor 1.1.15. A biblioteca \arquivo{ESP8266WiFi} é fornecida pelo núcleo da placa. Esse conjunto fornece os recursos de conexão sem fio, comunicação MQTT e leitura do sensor.
+
+\subsection{Arquitetura de comunicação}
+
+Cada ponto de coleta se conecta à rede Wi-Fi da instalação e publica suas leituras no HiveMQ. O \termo{broker} concentra as mensagens em um tópico comum; no Raspberry Pi, o Telegraf mantém a assinatura desse tópico e converte os conteúdos recebidos em pontos do InfluxDB. O Grafana consulta o banco com Flux, linguagem de consulta e transformação de séries, para construir os gráficos e os indicadores. A Figura~\ref{fig:arquitetura} apresenta esse percurso e os vínculos com o armazenamento e o acesso remoto.
+
+A identificação do dispositivo é transportada na própria mensagem. Por isso, os publicadores podem compartilhar o tópico e utilizar redes diferentes, mantendo suas séries separadas no banco. A ligação ao HD atende à persistência do InfluxDB, enquanto o Tailscale estabelece o caminho de acesso dos computadores autorizados ao Grafana.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=\linewidth]{arquitetura_comunicacao.pdf}
+    \caption{Arquitetura da comunicação entre os pontos de coleta e o servidor de monitoramento.}
+    \label{fig:arquitetura}
+\end{figure}
+
+A configuração separa o envio das medições do acesso aos painéis. Os microcontroladores publicam diretamente no \termo{broker} pela Internet; a rede Tailscale é utilizada pelos computadores que acessam os serviços do Raspberry. No servidor, a ingestão, a persistência e a consulta pertencem a processos distintos, o que também permite verificar cada etapa durante o diagnóstico.
+
+\subsection{Interface de integração e estrutura dos dados}
+
+A interface entre os publicadores e o consumidor foi definida pelo tópico comum e pela estrutura JSON. O tópico deve ser idêntico nos dois extremos, pois diferenças em sua composição estabelecem outro destino. A assinatura por um cliente independente permite conferir o conteúdo recebido no \termo{broker} antes de examinar sua persistência.
+
+
+\Needspace{8\baselineskip}
+Foi definido um objeto JSON com as chaves \mbox{\arquivo{sensor_id}}, \mbox{\arquivo{temperatura}} e \mbox{\arquivo{umidade}}. Uma mensagem recebida durante a verificação da integração apresentou a seguinte estrutura:
+
+\begin{codigo}[language=JSON]{JSON | Mensagem MQTT}
+{"sensor_id":"ESP8266-DHT11-350D9D",
+ "temperatura":30.7,"umidade":63.0}
+\end{codigo}
+
+No \termo{firmware} ESP8266, o identificador combina o prefixo \arquivo{ESP8266-DHT11-} com o valor retornado por \arquivo{ESP.getChipId()}, representado em hexadecimal \cite{esp8266-core}. A mesma identificação é usada na conexão MQTT, permitindo associar publicações do dispositivo após uma reinicialização. Outros publicadores devem conservar as três chaves e os campos numéricos, adaptando a biblioteca de rede e a pinagem ao modelo da placa.
+
+Na ingestão, o Telegraf atribui à medida o nome \arquivo{leituras}. A medida agrupa os pontos de uma mesma categoria; cada ponto contém uma marca temporal, campos de valores e \termo{tags} de identificação. Nesse esquema, \arquivo{sensor_id} é uma \termo{tag}, atributo usado para distinguir e filtrar os dispositivos, enquanto temperatura e umidade são campos de ponto flutuante \cite{telegraf-json}. A escrita utiliza a organização \arquivo{my-org} e o \termo{bucket} \arquivo{my-bucket}, recipiente lógico que reúne os dados e sua política de retenção.
+
+Como o JSON não contém uma marca temporal de aquisição, o tempo atribuído ao ponto corresponde ao processamento da mensagem pelo Telegraf. Portanto, o instante armazenado situa a ingestão no servidor e não mede, isoladamente, a latência desde o sensor.

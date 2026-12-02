@@ -1,0 +1,5 @@
+from(bucket: "my-bucket")
+ |> range(start: 2026-11-26T20:00:00Z, stop: 2026-12-01T20:00:00Z)
+ |> filter(fn: (r) => r._measurement == "leituras")
+ |> filter(fn: (r) => r._field == "temperatura" or r._field == "umidade")
+ |> keep(columns: ["_time", "_field", "_value", "sensor_id", "_measurement"])

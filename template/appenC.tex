@@ -1,0 +1,69 @@
+\phantomsection
+\section*{Apêndice C --- Montagem e verificação dos serviços}
+\addcontentsline{toc}{section}{Apêndice C --- Montagem e verificação dos serviços}
+\label{ap:operacao}
+
+\subsection*{Montagem do HD}
+
+Entrada aplicada em \arquivo{/etc/fstab}:
+
+\begin{codigo}[language=fstab]{fstab | Montagem do HD}
+UUID=6AFD-BB87 /mnt/hd-externo-500GB exfat defaults,uid=1000,gid=1000,umask=0022,nofail 0 0
+\end{codigo}
+
+Complemento em \arquivo{/etc/systemd/system/docker.service.d/require-hd-influxdb.conf}:
+
+\begin{codigo}[language=INI]{INI | Dependência do Docker}
+[Unit]
+RequiresMountsFor=/mnt/hd-externo-500GB
+\end{codigo}
+
+\Needspace{16\baselineskip}
+\subsection*{Inspeção do armazenamento e dos contêineres}
+
+\begin{codigo}[language=BashProjeto]{Bash | Verificação dos serviços}
+lsblk -f
+findmnt -T /mnt/hd-externo-500GB/influxdb
+df -hT /mnt/hd-externo-500GB
+docker inspect influxdb_container --format '{{json .Mounts}}'
+docker compose -f /home/iot/compose.yaml ps
+docker logs --tail 80 telegraf-mqtt
+docker logs --tail 80 influxdb_container
+curl -fsS http://127.0.0.1:8086/health
+curl -fsS http://127.0.0.1:3000/api/health
+\end{codigo}
+
+\Needspace{10\baselineskip}
+\subsection*{Consulta dos últimos pontos no InfluxDB}
+
+A consulta mantém os campos e o identificador do dispositivo, sem aplicar média de janela.
+
+\begin{codigo}[language=Flux]{Flux | Últimos pontos recebidos}
+from(bucket: "my-bucket")
+  |> range(start: -10m)
+  |> filter(fn: (r) => r._measurement == "leituras")
+  |> filter(fn: (r) =>
+      r._field == "temperatura" or r._field == "umidade")
+  |> last()
+  |> keep(columns: ["_time", "_field", "_value", "sensor_id"])
+\end{codigo}
+
+
+\clearpage
+\subsection*{Retomada de uma coleta}
+
+Para retomar a instalação existente, conecta-se o HD antes de energizar o Raspberry Pi e verifica-se a conexão à rede e a montagem do volume externo. A inicialização dos serviços independe do login no console. Como a política \arquivo{unless-stopped} mantém parados os contêineres encerrados explicitamente, a retomada deve incluir a execução de \arquivo{docker compose up -d} com o arquivo da instalação, após a confirmação da montagem do HD.
+
+\begin{codigo}[language=BashProjeto]{Bash | Retomada da instalação existente}
+findmnt /mnt/hd-externo-500GB
+sudo systemctl start docker
+docker compose -f /home/iot/compose.yaml up -d
+docker compose -f /home/iot/compose.yaml ps
+\end{codigo}
+
+Em seguida, energiza-se um nó e confirma-se o recebimento de pontos recentes com a consulta anterior. Os demais nós podem ser conectados após essa verificação. Uma nova campanha requer a definição de sua janela temporal e a preservação dos registros anteriores; não exige a reinicialização do banco. Em outra rede, o perfil Wi-Fi do Raspberry Pi e as credenciais dos nós devem ser ajustados. Acesso remoto e visualização dependem da autorização na rede Tailscale e das credenciais existentes do Grafana.
+
+
+\subsection*{Código-fonte e material complementar}
+
+O firmware de referência, as configurações sem credenciais, o código-fonte deste relatório, a exportação original dos dados e a análise reproduzível estão reunidos no repositório \href{https://github.com/enzobasaldella/iot-environmental-monitoring-ufcirj}{\textit{IoT Environmental Monitoring}}, no GitHub. O README apresenta os requisitos de execução, o contrato das mensagens MQTT e as instruções para retomar a instalação ou preparar uma nova campanha. O acesso ao repositório depende de autorização de seu responsável.

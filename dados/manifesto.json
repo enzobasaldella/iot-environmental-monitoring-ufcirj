@@ -1,0 +1,13 @@
+{
+  "inicio_utc": "2026-11-26T20:00:00+00:00",
+  "fim_planejado_utc": "2026-12-01T20:00:00+00:00",
+  "limite_consulta_utc": "2026-12-01T20:00:00+00:00",
+  "janela_completa": true,
+  "organizacao": "my-org",
+  "bucket": "my-bucket",
+  "measurement": "leituras",
+  "consulta_flux": "from(bucket: \"my-bucket\")\n |> range(start: 2026-11-26T20:00:00Z, stop: 2026-12-01T20:00:00Z)\n |> filter(fn: (r) => r._measurement == \"leituras\")\n |> filter(fn: (r) => r._field == \"temperatura\" or r._field == \"umidade\")\n |> keep(columns: [\"_time\", \"_field\", \"_value\", \"sensor_id\", \"_measurement\"])",
+  "bytes_csv": 54558720,
+  "sha256_csv": "a7e61e56b740440e3b1f80b14c166257b10f26b340df688d978312012991ff4a",
+  "fuso_apresentacao": "America/Fortaleza"
+}

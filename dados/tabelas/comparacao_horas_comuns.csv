@@ -1,0 +1,13 @@
+sensor_a,sensor_b,campo,criterio,n_horas_comuns,diferenca_media_a_menos_b,mediana_diferenca_a_menos_b,media_diferenca_absoluta
+ESP32-DHT11-ACD62512CFA4,ESP8266-DHT11-350D9D,temperatura,Pelo menos 45 minutos com o campo em cada hora para ambos os sensores,106,1.0669377392713228,1.007005295135217,1.122631451912833
+ESP32-DHT11-ACD62512CFA4,ESP8266-DHT11-350D9D,umidade,Pelo menos 45 minutos com o campo em cada hora para ambos os sensores,106,-3.409070538832829,-3.849119487050565,3.7619941585794012
+ESP32-DHT11-ACD62512CFA4,ESP8266-DHT11-DD4CD5,temperatura,Pelo menos 45 minutos com o campo em cada hora para ambos os sensores,109,1.0318443882138795,1.0059722222222192,1.0854496896831298
+ESP32-DHT11-ACD62512CFA4,ESP8266-DHT11-DD4CD5,umidade,Pelo menos 45 minutos com o campo em cada hora para ambos os sensores,108,-18.44750126418118,-19.672916666666666,18.44750126418118
+ESP32-DHT11-ACD62512CFA4,ESP8266-DHT11-4854A7,temperatura,Pelo menos 45 minutos com o campo em cada hora para ambos os sensores,92,1.3429437127518717,1.1704276315789475,1.3440410444446906
+ESP32-DHT11-ACD62512CFA4,ESP8266-DHT11-4854A7,umidade,Pelo menos 45 minutos com o campo em cada hora para ambos os sensores,92,-9.0835247011376,-9.127083333333324,9.0835247011376
+ESP8266-DHT11-350D9D,ESP8266-DHT11-DD4CD5,temperatura,Pelo menos 45 minutos com o campo em cada hora para ambos os sensores,108,-0.04884090425167458,-0.11648933704218933,0.734336842250182
+ESP8266-DHT11-350D9D,ESP8266-DHT11-DD4CD5,umidade,Pelo menos 45 minutos com o campo em cada hora para ambos os sensores,107,-14.799978287023196,-15.770514603616135,14.817803633871465
+ESP8266-DHT11-350D9D,ESP8266-DHT11-4854A7,temperatura,Pelo menos 45 minutos com o campo em cada hora para ambos os sensores,84,0.3995483255705751,0.19288492206709762,0.47679046517589907
+ESP8266-DHT11-350D9D,ESP8266-DHT11-4854A7,umidade,Pelo menos 45 minutos com o campo em cada hora para ambos os sensores,84,-5.979250914878045,-5.605368278923102,5.979250914878045
+ESP8266-DHT11-DD4CD5,ESP8266-DHT11-4854A7,temperatura,Pelo menos 45 minutos com o campo em cada hora para ambos os sensores,87,0.4351501908689541,0.5327066395663955,0.8708368400768081
+ESP8266-DHT11-DD4CD5,ESP8266-DHT11-4854A7,umidade,Pelo menos 45 minutos com o campo em cada hora para ambos os sensores,86,8.515285207819105,11.019817073170735,9.633876081539793

@@ -1,0 +1,11 @@
+\Needspace{24\baselineskip}
+\section{Verificação funcional da integração}
+\label{verificacao}
+
+A integração foi verificada acompanhando uma mensagem em diferentes pontos do sistema. No ESP8266, a saída serial apresentou a identificação do dispositivo, o estado das conexões e o conteúdo publicado. Uma assinatura independente do tópico, pelo cliente WebSocket no navegador ou por \mbox{\arquivo{mosquitto_sub}}, cliente MQTT de linha de comando, permitiu conferir a recepção no \termo{broker}. Em seguida, a consulta ao InfluxDB verificou o identificador, os campos numéricos e a marca temporal; a apresentação foi conferida nos painéis do Grafana.
+
+Esse procedimento separou falhas de comunicação, ingestão e consulta. Uma mensagem presente no \termo{broker} e ausente do banco direcionava a análise ao Telegraf e à sua saída de escrita. Uma leitura persistida e ausente do painel exigia conferir a fonte de dados, a consulta e o intervalo selecionado no Grafana. O estado ativo de um contêiner foi observado em conjunto com essas verificações, pois a execução do processo, isoladamente, não confirma a entrega de uma leitura.
+
+Após a correção do caminho do Telegraf, foram examinadas a montagem, a conexão MQTT e a entrega ao banco. Na migração do armazenamento, foram conferidos o volume montado e o diretório associado ao contêiner. A versão corrigida do \termo{firmware} foi compilada e gravada com conferência do hash, resumo calculado para verificar a correspondência do programa transferido, e novas mensagens foram observadas na serial, no \termo{broker} e no InfluxDB. Os comandos de inspeção e uma consulta dos últimos pontos estão reunidos no \hyperref[ap:operacao]{Apêndice C}.
+
+A conferência estabeleceu o funcionamento da cadeia nas condições verificadas. Como o \termo{firmware} não inclui um contador de amostras nem um \termo{timestamp} de aquisição, o instante do banco caracteriza a ingestão e não permite identificar, por si só, cada medição que deixou de ser entregue. A continuidade do histórico depende da conectividade, da alimentação dos nós e da disponibilidade do armazenamento.

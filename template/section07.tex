@@ -1,0 +1,183 @@
+\clearpage
+
+\section{Resultados e discussão}
+
+\label{sec:resultados}
+
+A janela de 26 de novembro, às 17h, a 1 de dezembro de 2026, às 17h (UTC$-$3), reuniu 621.129 valores numéricos. Os quatro IDs totalizaram 310.304 pares completos de temperatura e umidade.
+
+\subsection{Estatísticas descritivas e integridade dos registros}
+
+Nas Tabelas~\ref{tab:estatisticas-temperatura} e~\ref{tab:estatisticas-umidade}, N é a contagem de valores após a triagem descrita na metodologia, e o desvio corresponde ao desvio padrão amostral. As ausências não foram preenchidas.
+
+\input{tabelas/estatisticas_temperatura.tex}
+
+Os mínimos de temperatura variaram de 23,00 a 25,00~$^{\circ}$C entre os IDs. O ID 12CFA4 apresentou a maior média, de 26,40~$^{\circ}$C, enquanto as médias dos demais pontos ficaram entre 25,19 e 25,37~$^{\circ}$C.
+
+\input{tabelas/estatisticas_umidade.tex}
+
+O ID DD4CD5 apresentou 520 instantes com temperatura sem umidade no trecho final da coleta. O primeiro ocorreu às 16h16min43s de 1 de dezembro. Um valor com identificação incompleta foi preservado sem associação a um dos quatro IDs. Campos ausentes e leituras atípicas foram contabilizados separadamente.
+
+\clearpage
+
+\subsection{Cobertura e continuidade das séries}
+
+A Tabela~\ref{tab:continuidade} utiliza o mesmo denominador de 7.200 minutos para os quatro IDs. A cobertura conjunta variou de 78,60\% a 97,60\%, com maior continuidade em 12CFA4. Os quatro dispositivos tiveram pares simultaneamente em 4.795 minutos, equivalentes a 66,60\% da janela.
+
+\begin{table}[H]\centering\estilotabela
+
+\caption{Continuidade das leituras conjuntas na janela de 120 horas.}
+
+\label{tab:continuidade}
+
+\begin{tabularx}{\linewidth}{@{}Yrrr@{}}
+
+\toprule[0.85pt]
+
+\cabecalhotabela{ID} & \cabecalhotabela{Pares completos} & \cabecalhotabela{Cobertura (\%)} & \cabecalhotabela{Maior lacuna} \\
+
+\midrule[0.4pt]
+
+12CFA4 & 84.210 & 97,60 & 2h40min \\
+
+350D9D & 78.317 & 90,97 & 10h36min \\
+
+DD4CD5 & 80.401 & 93,25 & 7h09min \\
+
+4854A7 & 67.376 & 78,60 & 18h19min \\
+
+\bottomrule[0.65pt]
+
+\end{tabularx}
+
+\end{table}
+
+A Figura~\ref{fig:cobertura-horaria} situa as ausências no tempo. A maior lacuna de 4854A7 durou 18h19min; nos demais IDs, as sequências máximas ficaram entre 2h40min e 10h36min. Essa concentração em trechos específicos complementa a contagem total na avaliação da continuidade.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth]{figuras/graficos/cobertura_horaria.pdf}
+\caption{Cobertura horária de pares completos: branco indica ausência; a intensidade da cor representa a fração de minutos cobertos.}
+\label{fig:cobertura-horaria}
+\end{figure}
+
+\clearpage
+
+\subsection{Evolução horária e comparação visual}
+
+A Figura~\ref{fig:comparacao-horaria} reúne as médias de cada hora. A temperatura apresentou variações em todos os pontos, enquanto a umidade de DD4CD5 permaneceu acima das demais em grande parte do recorte. As curvas preservam as horas sem valores e destacam as horas com menor cobertura, permitindo interpretar a evolução das grandezas em conjunto com a disponibilidade do histórico.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth]{figuras/graficos/comparacao_horaria.pdf}
+\caption{Médias horárias de temperatura e umidade por ID. Círculos vazios indicam cobertura inferior a 75\% na hora.}
+\label{fig:comparacao-horaria}
+\end{figure}
+
+A agregação de uma hora facilita a leitura das tendências sem substituir os pontos originais. Uma média de hora parcialmente coberta representa os valores disponíveis naquele intervalo. Por isso, a comparação numérica entre dois dispositivos utiliza um requisito mínimo de cobertura, apresentado na Seção~\ref{sec:comparacao-comum}.
+
+\clearpage
+
+\subsubsection{ID 12CFA4}
+
+O ID 12CFA4 apresentou a maior cobertura conjunta, de 97,60\%, com 84.210 pares completos. Sua maior lacuna ocorreu em 26 de novembro, entre 19h15min e 21h55min. Nos quatro blocos seguintes de 24 horas, definidos das 17h às 17h, a presença de pares por minuto ficou entre 99,51\% e 99,93\%.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth]{figuras/graficos/horario_12CFA4.pdf}
+\caption{Temperatura e umidade do ID 12CFA4: médias horárias e intervalo entre o primeiro e o terceiro quartis.}
+\label{fig:horario-12CFA4}
+\end{figure}
+
+As médias horárias de temperatura variaram de 25,42 a 27,46~$^{\circ}$C, amplitude de 2,04~$^{\circ}$C, a menor entre os quatro IDs. A série apresentou patamares e mudanças de nível ao longo do recorte. Após a triagem das estatísticas descritivas, a menor temperatura registrada nesse ID foi de 25,00~$^{\circ}$C.
+
+\clearpage
+
+\subsubsection{ID 350D9D}
+
+O ID 350D9D apresentou a maior amplitude das médias horárias de temperatura: 4,42~$^{\circ}$C. A menor média, 23,45~$^{\circ}$C, corresponde à hora iniciada às 5h de 28 de novembro; a maior, 27,87~$^{\circ}$C, à hora iniciada às 14h de 1 de dezembro. A Figura~\ref{fig:horario-350D9D} evidencia essa variação na escala de uma hora.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth]{figuras/graficos/horario_350D9D.pdf}
+\caption{Temperatura e umidade do ID 350D9D: médias horárias e intervalo entre o primeiro e o terceiro quartis.}
+\label{fig:horario-350D9D}
+\end{figure}
+
+A cobertura conjunta foi de 90,97\%. A maior lacuna, de 10h36min, concentrou-se em 27 de novembro, entre 0h54min e 11h30min. Nos dois últimos blocos de 24 horas houve pelo menos um par completo em todos os minutos. Essa continuidade observada no banco não determina o funcionamento elétrico do dispositivo durante todo o período.
+
+\clearpage
+
+\subsubsection{ID DD4CD5}
+
+O ID DD4CD5 apresentou a maior média de umidade relativa, de 87,79\%, e máximo bruto de 95\%. Há trechos em que a própria média horária alcança 95\%, indicando permanência dos valores nesse nível ao longo da hora. O máximo observado, por si só, não demonstra saturação do módulo nem permite avaliar sua exatidão.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth]{figuras/graficos/horario_DD4CD5.pdf}
+\caption{Temperatura e umidade do ID DD4CD5: médias horárias e intervalo entre o primeiro e o terceiro quartis.}
+\label{fig:horario-DD4CD5}
+\end{figure}
+
+As médias horárias de temperatura variaram de 23,30 a 27,09~$^{\circ}$C, com amplitude de 3,79~$^{\circ}$C. A cobertura conjunta foi de 93,25\%; considerando apenas temperatura, a presença por minuto alcançou 93,85\%. A diferença decorre do trecho final sem umidade, que reduz a disponibilidade de pares completos apesar da continuidade dos registros de temperatura.
+
+\clearpage
+
+\subsubsection{ID 4854A7}
+
+O ID 4854A7 apresentou a menor cobertura conjunta, de 78,60\%, com 67.376 pares completos. A maior sequência de minutos sem par estendeu-se de 27 de novembro, às 18h50min, a 28 de novembro, às 13h09min. A ausência de 18h19min limita a representação desse trecho e impede reconstruir sua trajetória pelas leituras disponíveis.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth]{figuras/graficos/horario_4854A7.pdf}
+\caption{Temperatura e umidade do ID 4854A7: médias horárias e intervalo entre o primeiro e o terceiro quartis.}
+\label{fig:horario-4854A7}
+\end{figure}
+
+Entre as horas com valores, a temperatura média variou de 23,42 a 27,45~$^{\circ}$C, amplitude de 4,03~$^{\circ}$C. Nas estatísticas descritivas após triagem, os mínimos foram de 23,00~$^{\circ}$C e 68,00\% de umidade relativa. As lacunas permanecem sem valores e limitam a representação dos períodos sem registros.
+
+\clearpage
+
+\subsection{Comparação em horas comuns}
+
+\label{sec:comparacao-comum}
+
+Para reduzir a comparação de intervalos representados por poucos minutos, foram selecionadas as horas em que ambos os dispositivos apresentaram pelo menos 45 minutos com o campo analisado. A Tabela~\ref{tab:comparacao-comum} mostra a média das diferenças calculadas hora a hora como A menos B. Cada par utiliza seu próprio conjunto de horas elegíveis.
+
+\begin{table}[H]\centering\estilotabela
+
+\caption{Diferenças médias entre IDs em horas comuns com cobertura mínima de 75\% por campo.}
+
+\label{tab:comparacao-comum}
+
+\begin{tabularx}{\linewidth}{@{}Yrrrr@{}}
+
+\toprule[0.85pt]
+
+\cabecalhotabela{IDs (A--B)} & \cabecalhotabela{Horas T} & \cabecalhotabela{$\Delta T$ ($^{\circ}$C)} & \cabecalhotabela{Horas UR} & \cabecalhotabela{$\Delta$UR (p.p.)} \\
+
+\midrule[0.4pt]
+
+12CFA4--350D9D & 106 & 1,07 & 106 & -3,41 \\
+
+12CFA4--DD4CD5 & 109 & 1,03 & 108 & -18,45 \\
+
+12CFA4--4854A7 & 92 & 1,34 & 92 & -9,08 \\
+
+350D9D--DD4CD5 & 108 & -0,05 & 107 & -14,80 \\
+
+350D9D--4854A7 & 84 & 0,40 & 84 & -5,98 \\
+
+DD4CD5--4854A7 & 87 & 0,44 & 86 & 8,52 \\
+
+\bottomrule[0.65pt]
+
+\end{tabularx}
+
+\end{table}
+
+O ID 12CFA4 apresentou temperatura média superior à dos outros três IDs nas horas selecionadas, com diferenças entre 1,03 e 1,34~$^{\circ}$C. Entre 350D9D e DD4CD5, a diferença média foi de apenas $-0,05~^{\circ}$C. Esse valor próximo de zero resume o saldo das diferenças e não implica igualdade das trajetórias: a média da diferença absoluta entre esses dois IDs foi de 0,73~$^{\circ}$C.
+
+Para umidade, DD4CD5 apresentou médias superiores às dos demais IDs nos respectivos conjuntos de horas comuns. As diferenças foram de 18,45 pontos percentuais em relação a 12CFA4, 14,80 em relação a 350D9D e 8,52 em relação a 4854A7. Os sinais da tabela seguem a ordem A--B; a unidade ponto percentual expressa a diferença entre valores de umidade relativa.
+
+Esses resultados caracterizam as séries recebidas nas condições do ensaio. Os registros não incluem um procedimento comum de posicionamento ou calibração comparativa dos módulos; por isso, as diferenças não podem ser atribuídas exclusivamente à localização geográfica. A disponibilidade desigual e a qualidade dos campos também integram a interpretação dos valores médios.

@@ -1,0 +1,96 @@
+% Listagens selecionáveis, com cores por linguagem e quebra entre páginas.
+\usepackage{textcomp,listings}
+\usepackage{tcolorbox}
+\tcbuselibrary{listings,breakable,skins}
+
+\definecolor{fundocodigo}{HTML}{F6F8FA}
+\definecolor{textocodigo}{HTML}{202B36}
+\definecolor{stringcodigo}{HTML}{9C3B20}
+\definecolor{comentariocodigo}{HTML}{477353}
+\definecolor{tipocodigo}{HTML}{70458C}
+\definecolor{numerolinha}{HTML}{707D89}
+
+\lstdefinelanguage{BashProjeto}[]{bash}{
+    morekeywords={sudo,nmcli,docker,lsblk,findmnt,df,curl}
+}
+\lstdefinelanguage{JSON}{
+    sensitive=true,morestring=[b]",
+    morekeywords={true,false,null}
+}
+\lstdefinelanguage{YAML}{
+    sensitive=true,alsoletter={_-},
+    morecomment=[l]{\#},morestring=[b]",morestring=[b]',
+    morekeywords={services,influxdb,grafana,telegraf,image,container_name,
+        ports,environment,volumes,networks,restart,depends_on,network_mode,
+        monitoramento_network,grafana_data,driver},
+    morekeywords=[2]{true,false,null}
+}
+\lstdefinelanguage{TOML}{
+    sensitive=true,alsoletter={_},
+    morecomment=[l]{\#},morestring=[b]",morestring=[b]',
+    morekeywords={interval,flush_interval,omit_hostname,servers,topics,
+        client_id,qos,name_override,data_format,tag_keys,urls,token,
+        organization,bucket},
+    morekeywords=[2]{true,false}
+}
+\lstdefinelanguage{INI}{
+    sensitive=true,morecomment=[l]{\#},morecomment=[l]{;},
+    morekeywords={Unit,RequiresMountsFor}
+}
+\lstdefinelanguage{fstab}{
+    sensitive=true,morecomment=[l]{\#},
+    morekeywords={UUID,exfat,defaults,uid,gid,umask,nofail}
+}
+\lstdefinelanguage{Flux}{
+    sensitive=true,alsoletter={_},morecomment=[l]{//},morestring=[b]",
+    morekeywords={from,range,filter,last,keep,fn,or,and,not},
+    morekeywords=[2]{bucket,start,columns,_measurement,_field}
+}
+
+\lstdefinestyle{relatorio}{
+    basicstyle=\ttfamily\fontsize{9.5}{11}\selectfont\color{textocodigo},
+    keywordstyle=\color{azulinstitucional}\bfseries,
+    keywordstyle=[2]\color{tipocodigo},
+    commentstyle=\color{comentariocodigo}\itshape,
+    stringstyle=\color{stringcodigo},
+    identifierstyle=\color{textocodigo},
+    emph={DHT,WiFiClient,PubSubClient,uint16_t,Serial,WiFi,ESP},
+    emphstyle=\color{tipocodigo},
+    showstringspaces=false,showspaces=false,showtabs=false,
+    keepspaces=true,columns=fullflexible,tabsize=2,
+    upquote=true,breaklines=true,breakatwhitespace=false,
+    breakindent=1em,numbers=none,
+    numberstyle=\ttfamily\scriptsize\color{numerolinha},
+    numbersep=6pt,aboveskip=0pt,belowskip=0pt,
+    literate={á}{{\'a}}1 {à}{{\`a}}1 {â}{{\^a}}1 {ã}{{\~a}}1
+        {é}{{\'e}}1 {ê}{{\^e}}1 {í}{{\'i}}1 {ó}{{\'o}}1
+        {ô}{{\^o}}1 {õ}{{\~o}}1 {ú}{{\'u}}1 {ç}{{\c c}}1
+        {Á}{{\'A}}1 {É}{{\'E}}1 {Ã}{{\~A}}1 {Ç}{{\c C}}1
+}
+
+\tcbset{molduracodigo/.style={
+    enhanced,breakable,listing only,
+    colback=fundocodigo,colframe=verdeinstitucional!55!white,
+    colbacktitle=azulinstitucional!7!white,
+    coltitle=azulinstitucional,
+    fonttitle=\ttfamily\footnotesize\bfseries,
+    boxrule=0.4pt,arc=1mm,boxsep=0pt,
+    left=2mm,right=2mm,top=1.5mm,bottom=1.5mm,
+    toptitle=1mm,bottomtitle=1mm,
+    before skip=12pt,after skip=12pt,
+    before upper={\setstretch{1}\setlength{\parskip}{0pt}},
+    pad at break*=1mm
+}}
+% Trechos no texto: opções de linguagem e rótulo conciso no cabeçalho.
+\newtcblisting{codigo}[2][]{
+    molduracodigo,breakable=false,title={#2},
+    listing options={style=relatorio,#1}
+}
+% Arquivos completos: numeração contínua e cabeçalho nas continuações.
+\newcommand{\arquivocodigo}[3]{%
+    \tcbinputlisting{molduracodigo,
+        title={#2},title after break={#2\hfill continuação},
+        left=8mm,
+        listing options={style=relatorio,language=#1,numbers=left},
+        listing file={#3}}%
+}

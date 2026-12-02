@@ -1,0 +1,158 @@
+\Needspace{10\baselineskip}
+\section{Desenvolvimento da infraestrutura}
+\label{desenvolvimento}
+
+\subsection{Preparação do servidor e permanência da rede}
+
+A preparação do Raspberry Pi começou pela instalação do Docker Engine, responsável pela execução dos contêineres, e do \termo{plugin} Compose, que administra o conjunto de serviços. Após cadastrar o repositório oficial para Debian e sua chave de assinatura, foram atualizadas as listas de pacotes e instalados os componentes \cite{docker-debian}:
+
+\begin{codigo}[language=BashProjeto]{Bash | Instalação do Docker}
+sudo apt update
+sudo apt install docker-ce docker-ce-cli containerd.io \
+  docker-buildx-plugin docker-compose-plugin
+\end{codigo}
+
+Nesse trecho, \arquivo{apt update} atualiza o catálogo disponível, e \arquivo{apt install} instala os pacotes indicados; a barra ao final da linha apenas continua o comando na seguinte. As definições dos serviços foram reunidas em \arquivo{/home/iot/compose.yaml}, com as imagens \arquivo{influxdb:2.7}, \arquivo{telegraf:1.31} e \arquivo{grafana/grafana-oss:latest}. Uma imagem é o modelo usado para criar o contêiner; o sufixo após os dois-pontos é sua \termo{tag} de identificação. A versão efetivamente executada do Grafana foi registrada porque \arquivo{latest} não identifica uma versão fixa. O \hyperref[ap:servicos]{Apêndice B} reproduz as definições dos serviços da cadeia de monitoramento.
+
+Para colocar a pilha em execução e conferir seus estados, foram empregados os comandos:
+
+\begin{codigo}[language=BashProjeto]{Bash | Inicialização dos serviços}
+docker compose -f /home/iot/compose.yaml up -d
+docker compose -f /home/iot/compose.yaml ps
+\end{codigo}
+
+O argumento \arquivo{-f} seleciona o arquivo Compose, \arquivo{up -d} inicia os serviços em segundo plano e \arquivo{ps} apresenta seu estado. InfluxDB e Grafana compartilham uma rede \termo{bridge}, rede virtual interna do Docker na qual o nome \arquivo{influxdb} identifica o serviço do banco. O Telegraf utiliza a rede do \termo{host}, isto é, do próprio Raspberry Pi, e acessa a porta 8086 pelo endereço \arquivo{http://127.0.0.1:8086}. Essa distinção foi mantida na configuração: em um contêiner com rede própria, \arquivo{127.0.0.1}, endereço de \termo{loopback}, representa o próprio contêiner. As portas 8086 e 3000 foram publicadas para o InfluxDB e o Grafana, respectivamente.
+
+A conectividade do servidor foi conferida com \arquivo{ip -br addr}, que resume interfaces e endereços, e com \arquivo{nmcli}, interface de linha de comando do gerenciador de rede NetworkManager. Os subcomandos \arquivo{device status} e \arquivo{connection show} apresentam os dispositivos e os perfis de conexão. O primeiro acesso à rede doméstica havia utilizado um perfil temporário, criado em memória com \arquivo{save no} e sem conexão automática. Após uma interrupção de energia, o perfil não permaneceu disponível. A correção consistiu em criar um perfil persistente para \arquivo{wlan1}, com conexão automática, e conferir sua gravação:
+
+\begin{codigo}[language=BashProjeto]{Bash | Persistência da conexão Wi-Fi}
+sudo nmcli --ask device wifi connect "NOME_DA_REDE" \
+  ifname wlan1 name "PERFIL_DA_REDE"
+nmcli -f NAME,TYPE,AUTOCONNECT,FILENAME connection show
+\end{codigo}
+
+O parâmetro \arquivo{--ask} solicita a senha interativamente; \arquivo{ifname} seleciona a interface, e \arquivo{name} nomeia o perfil salvo. A consulta seguinte verifica a conexão automática e o arquivo correspondente. O SSID, nome da rede sem fio, e o nome do perfil foram substituídos por parâmetros no trecho apresentado.
+
+A política \arquivo{restart: unless-stopped} foi aplicada aos contêineres, enquanto a montagem do HD recebeu uma dependência de inicialização, descrita na Seção~\ref{sec:hd}. Esses ajustes tratam condições distintas: a rede fornece acesso ao \termo{broker}; o Docker administra os processos; e a montagem define o destino dos arquivos. A exibição do \termo{prompt} de login no monitor corresponde ao terminal local e não exige uma sessão interativa aberta para executar os serviços.
+
+\subsection{Programação e aquisição no ESP8266}
+
+No nó de aquisição, o objeto DHT foi definido com o pino D4 e o tipo DHT11. A inicialização executa \arquivo{dht.begin()} e configura a serial em 115200 bit/s. A biblioteca retorna as duas grandezas por funções distintas, cujos valores são verificados antes da formação da mensagem:
+
+\begin{codigo}[language=C++]{C++ | Aquisição e validação da leitura}
+const float temperatura = dht.readTemperature();
+const float umidade = dht.readHumidity();
+if (isnan(temperatura) || isnan(umidade)) {
+  Serial.println("Erro ao ler o DHT11.");
+  return;
+}
+\end{codigo}
+
+A função \arquivo{isnan()} reconhece o retorno NaN, que indica um valor numérico inválido. Nessa condição, \arquivo{return} encerra a passagem atual do laço sem publicar a amostra. O intervalo nominal foi fixado em 5000 ms.
+
+A temporização usa a diferença entre o valor de \arquivo{millis()}, contador de milissegundos desde a inicialização do programa, e o instante da leitura anterior, permitindo reavaliar as conexões entre aquisições. A leitura e a publicação são efetuadas quando o Wi-Fi e a sessão MQTT estão disponíveis. O \termo{firmware} completo, com SSID e senha representados por parâmetros de configuração, encontra-se no \hyperref[ap:firmware]{Apêndice A}.
+
+A compilação e a gravação foram verificadas separadamente. A primeira gera o \termo{firmware}; a segunda transfere o programa pela interface USB--serial. O Monitor Serial foi utilizado para conferir a identificação do dispositivo, a obtenção de endereço IP, a conexão ao \termo{broker} e o conteúdo publicado. O envio das leituras independe da permanência do Arduino IDE aberto, pois o programa gravado é executado pelo microcontrolador.
+
+O ambiente de programação também exigiu correções. A primeira distribuição AppImage, formato de aplicativo portátil para Linux, apresentou falha de \termo{sandbox}, mecanismo de isolamento de processos; a instalação utilizada em seguida foi a versão 2.3.11. Posteriormente, a interface registrou \arquivo{Error: write EIO}, erro de entrada e saída, ao escrever em um terminal já fechado. O lançador foi ajustado para encaminhar a saída a um arquivo de log e iniciar a aplicação com a entrada padrão independente do terminal. A abertura e o encerramento da interface foram conferidos após o ajuste.
+
+Como a alimentação do nó era fornecida pela USB do notebook, foi aplicado um inibidor de suspensão ao fechamento da tampa por meio de \arquivo{systemd-inhibit}. A manutenção dessa alimentação foi tratada separadamente da execução da IDE e da comunicação Wi-Fi do ESP8266.
+
+\subsection{Publicação e recuperação das conexões}
+
+O \termo{firmware} utiliza \arquivo{WiFiClient} e PubSubClient para se conectar ao \termo{broker}. A Tabela~\ref{tab:mqtt} reúne os parâmetros mantidos no publicador e no consumidor, além da conexão de diagnóstico. Nesse último caso, o transporte por WebSocket permite ao cliente no navegador trocar mensagens MQTT com o \termo{broker}.
+
+\begin{table}[H]
+\centering
+\estilotabela
+\caption{Parâmetros comuns de publicação e recepção MQTT.}
+\label{tab:mqtt}
+\begin{tabularx}{\linewidth}{@{}>{\RaggedRight\arraybackslash}p{4.0cm}Y@{}}
+\toprule[0.85pt]
+\cabecalhotabela{Parâmetro} & \cabecalhotabela{Configuração} \\
+\midrule[0.4pt]
+\termo{Broker} & \arquivo{broker.hivemq.com} \\
+Transporte do \termo{firmware} e do Telegraf & MQTT sobre TCP, porta 1883. \\
+Tópico & \arquivo{grupo_microcontroladores_2026.1/sensores} \\
+Autenticação no \termo{broker} público & Sem usuário e senha. \\
+Qualidade de serviço & QoS 0 na publicação e na assinatura do Telegraf. \\
+Cliente Web de diagnóstico & WebSocket na porta 8884, com SSL ativado. \\
+\bottomrule[0.65pt]
+\end{tabularx}
+\end{table}
+
+O identificador e a mensagem são formados com \termo{buffers} de tamanho definido e \arquivo{snprintf()}. Os campos de temperatura e umidade são serializados com duas casas decimais; essa formatação não modifica a resolução física do sensor.
+
+A publicação utiliza QoS 0, nível de qualidade de serviço sem confirmação de recebimento pelo protocolo, suportado pela versão da biblioteca PubSubClient empregada \cite{pubsubclient}. O retorno de \arquivo{client.publish()} é acompanhado na serial, enquanto a persistência é conferida por consulta ao banco. O programa não mantém uma fila persistente de amostras para reenviar leituras após uma interrupção.
+
+Na primeira versão, a tentativa de conexão MQTT estava concentrada em um laço \arquivo{while}. Se a sessão não fosse estabelecida, a função permanecia nesse laço e não retornava à verificação de Wi-Fi localizada no fluxo externo. Durante o diagnóstico de uma interrupção das publicações, foi observada uma queda de conectividade próxima ao início da ausência de mensagens. A análise do programa identificou esse bloqueio como um mecanismo que impedia a reavaliação regular da rede.
+
+A correção distribuiu as tentativas entre as passagens do laço principal. O estado do Wi-Fi passou a ser examinado a cada iteração, com tentativas explícitas espaçadas em 15 s. A conexão MQTT é tentada a cada 5 s, e uma falha prolongada por 120 s provoca a renovação da conexão Wi-Fi. Foram definidos \termo{keep-alive} de 30 s, intervalo usado para manter a sessão MQTT ativa na ausência de outras mensagens, e \termo{timeout} de espera de resposta MQTT de 3 s. Esses parâmetros não eliminam o tempo de execução das chamadas síncronas de rede; o ajuste remove o laço permanente de repetição dentro da função de conexão.
+
+Após a conexão, o laço atende a sessão por \arquivo{client.loop()} e verifica a temporização da leitura. Uma falha de publicação desconecta o cliente para permitir uma nova tentativa. O diagnóstico serial, emitido a cada 60 s, informa estado das conexões, RSSI, indicador da intensidade do sinal recebido, memória disponível e tempo ativo. A versão corrigida foi compilada, gravada e acompanhada novamente na serial, no \termo{broker} e no InfluxDB.
+
+\subsection{Ingestão pelo Telegraf e organização do banco}
+
+O Telegraf foi configurado com o \termo{plugin} \arquivo{inputs.mqtt_consumer}, módulo de entrada responsável por assinar o tópico MQTT. Esse \termo{plugin} recebe as mensagens de forma assíncrona, como uma entrada de serviço; o intervalo global de coleta do agente não determina a periodicidade dos microcontroladores \cite{telegraf-mqtt}. O trecho de configuração em TOML, formato de chaves e valores organizado em seções, define o destino e a interpretação das mensagens:
+
+\begin{codigo}[language=TOML]{TOML | Entrada MQTT do Telegraf}
+[[inputs.mqtt_consumer]]
+  servers = ["tcp://broker.hivemq.com:1883"]
+  topics = ["grupo_microcontroladores_2026.1/sensores"]
+  client_id = "telegraf_raspberry_iot_01"
+  qos = 0
+  name_override = "leituras"
+  data_format = "json"
+  tag_keys = ["sensor_id"]
+\end{codigo}
+
+As opções \arquivo{servers} e \arquivo{topics} identificam o \termo{broker} e o tópico assinado; \arquivo{client_id} distingue a sessão do consumidor. As opções \arquivo{name_override}, \arquivo{data_format} e \arquivo{tag_keys} estabelecem, respectivamente, a medida \arquivo{leituras}, a interpretação JSON e a preservação de \arquivo{sensor_id} como \termo{tag}.
+
+A saída \arquivo{outputs.influxdb_v2} utiliza a organização e o \termo{bucket} definidos para o projeto, com \termo{token} de acesso, credencial que autoriza as operações no banco. O intervalo de envio ao banco foi configurado em 5 s por \arquivo{flush_interval}. Embora tenha o mesmo valor nominal da aquisição do \termo{firmware}, ele pertence a outro processo e não representa sincronização entre sensor e consumidor. A configuração completa do agente está no \hyperref[ap:servicos]{Apêndice B}.
+
+Uma dificuldade de inicialização ocorreu no caminho do arquivo de configuração. O conteúdo havia sido montado em \arquivo{/etc/telegraf.conf}, enquanto o processo procurava \arquivo{/etc/telegraf/telegraf.conf}. Também foi encontrada uma origem de montagem interpretada como diretório. A execução chegou a registrar \arquivo{no outputs found}, impedindo a operação da saída para o banco.
+
+O mapeamento foi corrigido para associar o arquivo do \termo{host} \arquivo{/home/iot/etc/telegraf.conf} ao destino \arquivo{/etc/telegraf/telegraf.conf}, somente para leitura. A conferência utilizou \arquivo{ls -ld} para distinguir arquivo e diretório na origem, inspeção das montagens e leitura dos registros do contêiner. Separadamente, a ausência de Internet produziu falhas de resolução DNS, conversão do nome do \termo{broker} em endereço de rede. Após o restabelecimento da rede, a conexão MQTT foi observada nos registros, e a escrita foi verificada por consulta aos pontos do InfluxDB.
+
+A implantação utiliza InfluxDB OSS 2.7, com organização, \termo{bucket}, \termo{token} e consultas Flux, linguagem usada para selecionar e transformar séries temporais. A retenção, prazo de conservação dos pontos no \termo{bucket}, foi alterada de sete dias para ausência de expiração automática, com \arquivo{everySeconds=0}. A variável \arquivo{DOCKER_INFLUXDB_INIT_RETENTION} do Compose passou a \arquivo{0s}; como ela pertence à inicialização, o \termo{bucket} existente também foi atualizado diretamente e sua política foi conferida \cite{influx-retencao}.
+
+\subsection{Montagem do HD e persistência do InfluxDB}
+\label{sec:hd}
+
+A definição de um caminho para o banco não garantia que os dados estivessem no HD. Na verificação inicial, o diretório \arquivo{/mnt/hd-externo-500GB} existia, mas ainda pertencia ao sistema de arquivos do cartão microSD. O diagnóstico combinou \arquivo{lsblk -f}, \arquivo{findmnt -T}, \arquivo{df -hT} e a inspeção das montagens do contêiner, relacionando o diretório utilizado ao dispositivo que efetivamente o sustentava.
+
+O volume externo foi identificado pelo rótulo \arquivo{Dados} e pelo UUID \arquivo{6AFD-BB87}, identificador do sistema de arquivos independente do nome de dispositivo atribuído pelo Linux. Antes da mudança de destino, foram preservados o banco em uso, uma base anterior encontrada no HD, o volume do Grafana e os arquivos de configuração. Os serviços foram interrompidos para a migração, seguida da montagem do volume e da transferência da base para o diretório \arquivo{influxdb} do HD.
+
+Essa sequência foi necessária porque montar um volume sobre um diretório preenchido oculta o conteúdo anterior, sem transferi-lo automaticamente. Na definição final, o caminho \arquivo{/mnt/hd-externo-500GB/influxdb} do \termo{host} é associado a \arquivo{/var/lib/influxdb2} no contêiner, por bind mount, associação direta entre um caminho do \termo{host} e um caminho interno \cite{docker-mounts}. O Grafana mantém seu próprio volume, separado dos arquivos do InfluxDB.
+
+\Needspace{8\baselineskip}
+A montagem persistente foi registrada em \arquivo{/etc/fstab}, tabela de sistemas de arquivos a montar, pelo UUID, evitando depender da enumeração \arquivo{/dev/sda2}. Também foi criado um complemento para o serviço Docker no systemd, gerenciador de serviços do sistema:
+
+\begin{codigo}[language=INI]{INI | Dependência de montagem do Docker}
+[Unit]
+RequiresMountsFor=/mnt/hd-externo-500GB
+\end{codigo}
+
+Essa diretiva acrescenta dependências de requisito e ordenação para a montagem necessária ao caminho \cite{systemd-unit}. O procedimento procura impedir a inicialização do banco sobre o diretório homônimo do cartão quando o volume esperado não está montado. A entrada do fstab, o caminho do complemento e os comandos de conferência estão no \hyperref[ap:operacao]{Apêndice C}.
+
+Durante a configuração, foram observadas desconexões USB acompanhadas de mensagens \arquivo{Buffer I/O error} e \arquivo{lost async page write}. A base envolvida na falha foi separada, e a recuperação utilizou a cópia consistente preservada no cartão. O cabo do HD foi transferido para outra porta; em seguida, um teste de escrita e leitura de 256 MiB terminou sem erro.
+
+O adaptador continuou enumerando a 480 Mbit/s. O teste confirmou a leitura e a escrita naquela condição, mas não determinou a causa física das desconexões. A dependência de montagem trata a inicialização e não assegura a continuidade da escrita se o dispositivo desaparecer durante a execução. Após uma interrupção abrupta de energia, os serviços foram parados, a partição foi desmontada e o exFAT foi verificado com \mbox{\arquivo{fsck.exfat}}. O exame informou volume limpo antes da remontagem e da retomada dos serviços.
+
+\subsection{Consultas e painéis no Grafana}
+
+A fonte de dados do Grafana, conexão pela qual os painéis consultam o banco, foi configurada para InfluxDB com linguagem Flux, organização \arquivo{my-org}, \termo{bucket} \arquivo{my-bucket} e a credencial correspondente \cite{grafana-influx}. A URL \arquivo{http://influxdb:8086} é resolvida na rede Docker compartilhada. Os dashboards, conjuntos de gráficos e indicadores, foram vinculados ao UID, identificador único da fonte denominada \arquivo{influxdb}, preservando a referência ao mesmo banco nas consultas dos dois campos.
+
+Foram configurados um \termo{dashboard} de visão geral e outro com seleção individual de sensor. Ambos apresentam séries temporais de temperatura e umidade e cartões com o último valor. Na seleção individual, a variável \arquivo{sensor_id} é preenchida com os valores da \termo{tag} no \termo{bucket} e aplicada como filtro das consultas.
+
+Nas curvas, a função \mbox{\arquivo{aggregateWindow()}} calcula médias por janelas de tempo. A duração da janela é definida por \arquivo{v.windowPeriod}, enquanto o intervalo consultado acompanha o seletor temporal do Grafana. A consulta usa \mbox{\arquivo{createEmpty: false}} para não produzir agregados em janelas vazias. Os cartões utilizam \arquivo{last()} para apresentar o último ponto. Essas operações pertencem à consulta de visualização: os valores recebidos permanecem disponíveis no banco para inspeção dos dados brutos.
+
+As unidades foram definidas em graus Celsius e porcentagem, com uma casa decimal. A atualização foi configurada em 10 s e a faixa inicial em seis horas. Não foi aplicado um recorte de umidade em uma faixa fixa; o eixo acompanha os dados consultados. A distinção entre média de janela, último ponto e valor armazenado foi mantida na conferência dos painéis.
+
+\subsection{Acesso remoto pelo Tailscale}
+
+O Tailscale foi utilizado para permitir o acesso de computadores autorizados ao Raspberry Pi, por participação na rede virtual ou compartilhamento do dispositivo, conforme a política de acesso. O compartilhamento permite disponibilizar a máquina a outro usuário sem expor seus serviços diretamente à Internet pública \cite{tailscale-sharing}. Os nós de aquisição continuam publicando no HiveMQ e não dependem dessa rede virtual.
+
+O Grafana foi acessado em \url{http://100.126.18.90:3000}. A porta 3000 corresponde ao serviço publicado pelo contêiner; o computador de acesso precisa manter o cliente Tailscale autenticado e utilizar as credenciais do próprio Grafana. Essas duas autenticações pertencem a camadas diferentes da comunicação.
+
+O diagnóstico também distinguiu o acesso HTTP, utilizado pela interface Web, da administração por SSH, protocolo de acesso remoto ao terminal. Houve rejeição de SSH pela política da rede virtual, enquanto a conexão SSH pela rede local foi utilizada para administrar o servidor. Portanto, a disponibilidade do painel não representa, por si só, autorização para abrir uma sessão SSH.

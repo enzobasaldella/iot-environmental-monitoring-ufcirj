@@ -1,0 +1,14 @@
+resultados/
+entregas/
+.venv/
+__pycache__/
+*.pyc
+.env
+*.aux
+*.log
+*.out
+*.toc
+*.bbl
+*.blg
+*.fls
+*.fdb_latexmk

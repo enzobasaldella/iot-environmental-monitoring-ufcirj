@@ -1,0 +1,34 @@
+\clearpage
+\section{Procedimento de análise das séries}
+\label{sec:analise}
+
+\subsection{Janela de análise e identificação dos pontos}
+
+A análise compreende o intervalo entre 26 de novembro de 2026, às 17h, e 1 de dezembro de 2026, às 17h, no horário UTC$-$3, totalizando 120 horas. Os limites correspondem a 20h UTC nas respectivas datas. A função \arquivo{range()} inclui o início e exclui o limite final \cite{influx-range}, mantendo as publicações posteriores ao encerramento fora do recorte.
+
+Os dispositivos são identificados pelo campo \arquivo{sensor_id}, gerado no \termo{firmware} e transportado na mensagem. Para tornar as legendas mais curtas, o texto e as figuras utilizam seus seis últimos caracteres hexadecimais: \arquivo{12CFA4}, \arquivo{350D9D}, \arquivo{DD4CD5} e \arquivo{4854A7}. O agrupamento das séries utiliza os identificadores completos, preservados na exportação; o sufixo é apenas uma abreviação de apresentação.
+
+A Figura~\ref{fig:mapa-sensores} representa as coordenadas informadas para os quatro IDs, adotando WGS~84 como referência. A localização foi associada aos pontos para a representação cartográfica e não constitui um campo transmitido nas mensagens MQTT.
+\nocite{limites-municipais,osm-base,carto-base}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=\linewidth]{mapa_sensores_detalhado.pdf}
+    \caption{Distribuição dos pontos de coleta e ampliação da região de maior proximidade entre os IDs.}
+    \label{fig:mapa-sensores}
+\end{figure}
+
+\Needspace{10\baselineskip}
+\subsection{Exportação e organização dos registros}
+
+A extração utilizou a interface de programação de aplicações (API) de consulta do InfluxDB por uma sessão SSH, sem modificar os dados armazenados. Foram selecionados a medida \arquivo{leituras}, os campos \arquivo{temperatura} e \arquivo{umidade} e a janela delimitada. O CSV original foi preservado com seu código SHA-256, permitindo conferir sua integridade. A cópia de trabalho mantém identificador, campo, valor e instante de cada registro.
+
+Os instantes permanecem em UTC no processamento e são convertidos para UTC$-$3 na apresentação. Temperatura e umidade são associadas por identificador e instante de ingestão. A repetição de uma combinação de sensor, campo e instante é tratada como inconsistência a conferir. Registros com identificação incompleta e instantes com somente um dos campos são separados para inspeção, sem atribuição presumida nem preenchimento de valores.
+
+\subsection{Agregação, cobertura e controle de qualidade}
+
+As estatísticas descritivas utilizam os valores disponíveis de cada campo. Para as curvas, foram calculadas médias de uma hora; as faixas individuais delimitam o primeiro e o terceiro quartis dos valores daquela hora. Horas vazias permanecem sem ligação, e marcadores vazios destacam horas com menos de 45 minutos de presença do campo. Assim, a média de um intervalo parcialmente coberto resume apenas os valores recebidos, sem estimar o período ausente.
+
+A cobertura conjunta corresponde à proporção dos 7.200 minutos com ao menos um par completo de temperatura e umidade no mesmo instante de ingestão. Um minuto com somente um campo não é considerado coberto. A maior lacuna corresponde à sequência mais longa de minutos sem par, incluindo as bordas do recorte. Esses indicadores descrevem a presença de leituras no banco, sem equivaler ao tempo elétrico ligado ou à taxa de entrega MQTT.
+
+Os dados originais são preservados. As tabelas descritivas excluem pares com umidade zero e temperatura entre zero, inclusive, e 1~$^{\circ}$C, exclusive, recalculando N e todos os indicadores. As séries horárias e a cobertura utilizam os registros recebidos. Para comparar dois dispositivos, utilizam-se somente as horas com pelo menos 45 minutos de presença do campo em ambos. O resultado corresponde à média das diferenças calculadas hora a hora, evitando comparar diretamente médias apoiadas em intervalos distintos.

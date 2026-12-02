@@ -1,0 +1,31 @@
+{
+  "fuso": "America/Fortaleza",
+  "inicio": "2026-11-26T17:00:00-03:00",
+  "fim": "2026-12-01T17:00:00-03:00",
+  "measurement": "leituras",
+  "campos": [
+    "temperatura",
+    "umidade"
+  ],
+  "janela_grafico": "1h",
+  "fator_lacuna": 3,
+  "limiar_minimo_lacuna_s": 30,
+  "sensores": {
+    "ESP32-DHT11-ACD62512CFA4": {
+      "rotulo": "12CFA4",
+      "cor": "#118B71"
+    },
+    "ESP8266-DHT11-350D9D": {
+      "rotulo": "350D9D",
+      "cor": "#DFAC28"
+    },
+    "ESP8266-DHT11-DD4CD5": {
+      "rotulo": "DD4CD5",
+      "cor": "#E47C3F"
+    },
+    "ESP8266-DHT11-4854A7": {
+      "rotulo": "4854A7",
+      "cor": "#326FAF"
+    }
+  }
+}
