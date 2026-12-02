@@ -42,8 +42,9 @@ Os sensores publicam pela Internet e **não precisam do Tailscale**. Essa rede v
 | `documentacao/codigos/` | Firmware e configurações apresentados nos apêndices, com credenciais substituídas por marcadores. |
 | `dados/` | Exportação original comprimida, consulta Flux, manifesto de integridade e tabelas de referência. |
 | `analise/` | Processamento numérico, auditoria dos registros e geração dos gráficos. |
-| `Makefile` | Comando para compilar o relatório. |
+| `Makefile` | Comandos para compilar o relatório e gerar o pacote do Overleaf. |
 | `compilacao/` | Saídas locais da análise e arquivos temporários de compilação; não versionados. |
+| `distribuicao/` | Pacote ZIP gerado para o Overleaf; não versionado. |
 
 Os nomes internos `Proposta.tex`, `section*.tex` e `appen*.tex` foram preservados para facilitar a substituição dos arquivos no projeto do professor. Os códigos dos apêndices também são os arquivos de referência do projeto, evitando cópias divergentes.
 
@@ -218,6 +219,18 @@ make pdf
 ```
 
 O comando atualiza `infraestrutura-monitoramento-temperatura-umidade.pdf`. Os arquivos auxiliares e logs ficam em `compilacao/latex/`.
+
+## Projeto Overleaf
+
+Gere `distribuicao/artigo-overleaf.zip` com:
+
+```bash
+make pacote
+```
+
+O ZIP contém os arquivos-fonte na raiz do projeto e o PDF compilado. No Overleaf, selecione `Proposta.tex` como documento principal e `pdfLaTeX` como compilador.
+
+“Your Project needs more compile time” indica que a compilação excedeu o limite da conta, não um erro no artigo. O limite não pode ser aumentado por configurações no ZIP. O PDF incluído permite consultar o relatório sem recompilá-lo; para compilar os fontes, use uma conta com mais tempo de compilação ou gere o PDF localmente com `make pdf`.
 
 ## Autoria e atribuições
 
