@@ -228,7 +228,7 @@ Gere `distribuicao/artigo-overleaf.zip` com:
 make pacote
 ```
 
-O ZIP contém apenas os fontes e recursos necessários, na raiz do projeto. O PDF pronto está em `infraestrutura-monitoramento-temperatura-umidade.pdf`. No Overleaf, selecione `Proposta.tex` como documento principal e `pdfLaTeX` como compilador.
+O ZIP contém os fontes, recursos necessários e o PDF compilado, todos na raiz do projeto. O PDF também está disponível em `infraestrutura-monitoramento-temperatura-umidade.pdf` e no repositório. No Overleaf, selecione `Proposta.tex` como documento principal e `pdfLaTeX` como compilador.
 
 “Your Project needs more compile time” indica que a compilação excedeu o limite da conta, não um erro no artigo. O limite não pode ser aumentado por configurações no ZIP. Para consultar o artigo sem recompilar, abra o PDF pronto; para compilar os fontes no Overleaf, será necessário mais tempo de compilação na conta.
 
