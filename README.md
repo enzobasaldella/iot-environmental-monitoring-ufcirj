@@ -56,8 +56,8 @@ O [firmware fornecido](documentacao/codigos/firmware_esp8266.ino) corresponde ao
 
 No Arduino IDE, instale o suporte à placa ESP8266 e as bibliotecas PubSubClient, DHT sensor library e Adafruit Unified Sensor. O ambiente registrado no relatório utilizou núcleo ESP8266 3.1.2, PubSubClient 2.8, DHT sensor library 1.4.7 e Adafruit Unified Sensor 1.1.15.
 
-> [!NOTE]
-> **Observação:** o exemplo é específico para ESP8266. Para ESP32 ou outra placa, adapte o suporte, a biblioteca de Wi-Fi, a pinagem e a geração do identificador. Preserve o formato da mensagem e um `sensor_id` único e estável.
+> ![Observação:](assets/avisos/observacao.svg)
+> O exemplo é específico para ESP8266. Para ESP32 ou outra placa, adapte o suporte, a biblioteca de Wi-Fi, a pinagem e a geração do identificador. Preserve o formato da mensagem e um `sensor_id` único e estável.
 
 ### 2. Configurar e gravar o firmware
 
@@ -86,8 +86,8 @@ Exemplo de mensagem:
 
 Para conferir a recepção no [cliente WebSocket do HiveMQ](https://www.hivemq.com/demos/websocket-client/), use o mesmo servidor, porta **8884**, SSL ativado e nenhum usuário ou senha. Conecte e adicione uma assinatura para o tópico do projeto.
 
-> [!WARNING]
-> **Atenção:** as mensagens no broker público não têm autenticação e podem ser lidas por terceiros. O projeto usa QoS 0 e não mantém uma fila persistente para recuperar leituras após interrupções. Não publique credenciais nem dados pessoais. Uma implantação privada requer autenticação e TLS nos sensores e no consumidor.
+> ![Atenção:](assets/avisos/atencao.svg)
+> As mensagens no broker público não têm autenticação e podem ser lidas por terceiros. O projeto usa QoS 0 e não mantém uma fila persistente para recuperar leituras após interrupções. Não publique credenciais nem dados pessoais. Uma implantação privada requer autenticação e TLS nos sensores e no consumidor.
 
 ## Retomar a instalação existente
 
@@ -111,8 +111,8 @@ findmnt /mnt/hd-externo-500GB
 df -hT /mnt/hd-externo-500GB
 ```
 
-> [!CAUTION]
-> **Cuidado:** confirme que o caminho corresponde ao HD externo, não ao diretório homônimo no cartão microSD. Se o volume não estiver montado, resolva isso antes de iniciar o banco. O Apêndice C registra o UUID e as opções usados; outro HD terá UUID próprio. Não formate nem reinicialize o volume existente.
+> ![Cuidado:](assets/avisos/cuidado.svg)
+> Confirme que o caminho corresponde ao HD externo, não ao diretório homônimo no cartão microSD. Se o volume não estiver montado, resolva isso antes de iniciar o banco. O Apêndice C registra o UUID e as opções usados; outro HD terá UUID próprio. Não formate nem reinicialize o volume existente.
 
 O Raspberry Pi 4 Model B dispõe de Wi-Fi integrado; nesta instalação, foi utilizado o adaptador USB TP-Link identificado como `wlan1`. Em outra montagem, confira o nome da interface com `nmcli device status` antes de configurar a rede.
 
@@ -127,8 +127,8 @@ curl -fsS http://127.0.0.1:8086/health
 curl -fsS http://127.0.0.1:3000/api/health
 ```
 
-> [!IMPORTANT]
-> **Importante:** `restart: unless-stopped` mantém parados os contêineres encerrados explicitamente. `docker compose up -d` os inicia novamente, mas não corrige falhas no HD, ausência de montagem ou credenciais Wi-Fi inválidas.
+> ![Importante:](assets/avisos/importante.svg)
+> `restart: unless-stopped` mantém parados os contêineres encerrados explicitamente. `docker compose up -d` os inicia novamente, mas não corrige falhas no HD, ausência de montagem ou credenciais Wi-Fi inválidas.
 
 ### 3. Confirmar a chegada das leituras
 
@@ -212,8 +212,8 @@ python3 -m venv .venv
 
 As saídas são gravadas em `compilacao/analise/final/`, com subpastas `dados/`, `tabelas/` e `figuras/`. Compare as tabelas geradas com `dados/tabelas/`. A análise não sobrescreve o texto ou as figuras do relatório.
 
-> [!TIP]
-> **Dica:** a análise verifica condições específicas desta campanha, como a janela de 120 horas e os sete pares sinalizados. Revise essas condições, o manifesto e a configuração; alterar apenas as datas não basta.
+> ![Dica:](assets/avisos/dica.svg)
+> A análise verifica condições específicas desta campanha, como a janela de 120 horas e os sete pares sinalizados. Revise essas condições, o manifesto e a configuração; alterar apenas as datas não basta.
 
 ## Compilar o relatório
 
