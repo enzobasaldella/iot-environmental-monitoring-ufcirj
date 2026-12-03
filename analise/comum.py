@@ -1,4 +1,4 @@
-"""Leitura dos dados e estilo das figuras do artigo."""
+"""Leitura dos dados e estilo das figuras do relatório."""
 import csv
 from pathlib import Path
 import matplotlib
